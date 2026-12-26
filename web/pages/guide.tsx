@@ -4,7 +4,7 @@ import { useTitle } from '../lib/api.ts'
 const ROWS = [
   ['GET /api/v1/meta', 'Tahun yang tersedia, sumber, dan jumlah libur nasional serta cuti bersama.'],
   ['GET /api/v1/regions', 'Daftar provinsi dan kabupaten atau kota, beserta zona waktunya.'],
-  ['GET /api/v1/holidays?year=2026&month=6&wilayah=51.03', 'Daftar libur. Tambahkan wilayah dengan kode provinsi atau kabupaten atau kota. Tambahkan kind untuk satu jenis libur.'],
+  ['GET /api/v1/holidays?year=2026&month=6&wilayah=51.03', 'Daftar libur. Isi wilayah dengan kode provinsi atau kabupaten atau kota. Isi kind jika hanya ingin satu jenis libur.'],
   ['GET /api/v1/day?date=2026-06-17&wilayah=51', 'Satu tanggal di satu daerah, termasuk hari Minggu.'],
   ['GET /api/v1/month?year=2026&month=6&wilayah=51.03', 'Semua hari dalam satu bulan untuk satu daerah.'],
   ['POST /mcp', 'Alat untuk program: get_day, list_holidays, get_month, get_meta, list_regions.'],

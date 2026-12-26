@@ -60,7 +60,6 @@
   .row-link:hover { background: var(--color-muted); }
   .row-skel { min-height: 3rem; background: var(--color-muted); }
   .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-  .cds--btn--tertiary[aria-current='page'] { outline: 2px solid var(--color-action); outline-offset: -2px; }
   @media (max-width: 640px) {
     .cal a { min-height: 3.25rem; padding: 0.25rem; }
     .cal-skel { min-height: 3.25rem; }

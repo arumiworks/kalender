@@ -43,7 +43,7 @@ export default function Year() {
             {(province?.children ?? []).map((c) => <SelectItem key={c.code} value={c.code} text={c.name} />)}
           </Select>
         </div>
-        {meta.data && <p className="mt-4 flex flex-wrap gap-3">{meta.data.years.map((y) => <Button key={y.year} as={Link} to={yearTo(y.year)} kind="tertiary" size="sm" aria-current={y.year === year ? 'page' : undefined}>{y.year}</Button>)}</p>}
+        {meta.data && <p className="mt-4 flex flex-wrap gap-4">{meta.data.years.map((y) => y.year === year ? <span key={y.year} className="type-item" aria-current="page">{y.year}</span> : <Link key={y.year} className="cds--link" to={yearTo(y.year)}>{y.year}</Link>)}</p>}
         {info && <p className="type-body mt-6 text-secondary">Dasar hukum: <a className="cds--link" href={info.legalUrl}>{info.legal}</a></p>}
       </Column>
       <Column sm={4} md={8} lg={16} className="mt-8">
