@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-27T00:00:00Z",
+  "entries": [
+    {
+      "code": "34.03",
+      "year": 2026,
+      "source": "Surat Edaran Bupati Gunungkidul Nomor 70 Tahun 2025, mengikuti Surat Edaran Gubernur DIY Nomor 3 Tahun 2025",
+      "sourceUrl": "https://desadengok.gunungkidulkab.go.id/assets/files/dokumen/20251220110532Surat_Edaran_Bupati_Libur_Nasional_dan_Cuti_Bersama_2026%20(1).pdf",
+      "holidays": [
+        { "date": "2026-01-17", "name": "Hari Suci Siwa Ratri", "kind": "libur_fakultatif" },
+        { "date": "2026-03-20", "name": "Hari Ngembak Geni", "kind": "libur_fakultatif" },
+        { "date": "2026-04-04", "name": "Hari Raya Saraswati", "kind": "libur_fakultatif" },
+        { "date": "2026-04-08", "name": "Hari Raya Pagerwesi", "kind": "libur_fakultatif" },
+        { "date": "2026-06-16", "name": "Hari Penampahan Galungan", "kind": "libur_fakultatif" },
+        { "date": "2026-06-17", "name": "Hari Raya Galungan", "kind": "libur_fakultatif" },
+        { "date": "2026-06-18", "name": "Hari Umanis Galungan", "kind": "libur_fakultatif" },
+        { "date": "2026-06-26", "name": "Hari Penampahan Kuningan", "kind": "libur_fakultatif" },
+        { "date": "2026-06-27", "name": "Hari Raya Kuningan", "kind": "libur_fakultatif" },
+        { "date": "2026-10-31", "name": "Hari Raya Saraswati", "kind": "libur_fakultatif" },
+        { "date": "2026-11-04", "name": "Hari Raya Pagerwesi", "kind": "libur_fakultatif" },
+        { "date": "2026-11-07", "name": "Hari Deepavali", "kind": "libur_fakultatif" }
+      ]
+    },
+    {
+      "code": "51",
+      "year": 2026,
+      "source": "Surat Edaran Gubernur Bali Nomor B.30.800.1.6.2/61594/PK/BKPSDM tentang Hari Libur Nasional dan Cuti Bersama Tahun 2026",
+      "sourceUrl": "https://bulelengkab.go.id/uploads/konten/58_surat-edaran-gubernur-bali-nomor-b3080016261594pkbkpsdm-tentang-hari-libur-nasional-dan-cuti-bersama-tahun-2026_2026-01-05-09-01-55.pdf",
+      "holidays": [
+        { "date": "2026-01-17", "name": "Hari Raya Siwaratri", "kind": "libur_daerah" },
+        { "date": "2026-03-18", "name": "Hari Raya Suci Tawur Kesanga", "kind": "libur_daerah" },
+        { "date": "2026-03-20", "name": "Hari Raya Suci Ngembak Geni", "kind": "libur_daerah" },
+        { "date": "2026-04-04", "name": "Hari Raya Suci Saraswati", "kind": "libur_daerah" },
+        { "date": "2026-04-08", "name": "Hari Raya Suci Pagerwesi", "kind": "libur_daerah" },
+        { "date": "2026-06-16", "name": "Hari Raya Suci Penampahan Galungan", "kind": "libur_daerah" },
+        { "date": "2026-06-17", "name": "Hari Raya Suci Galungan", "kind": "libur_daerah" },
+        { "date": "2026-06-18", "name": "Hari Raya Suci Umanis Galungan", "kind": "libur_daerah" },
+        { "date": "2026-06-26", "name": "Hari Raya Suci Penampahan Kuningan", "kind": "libur_daerah" },
+        { "date": "2026-06-27", "name": "Hari Raya Suci Kuningan", "kind": "libur_daerah" },
+        { "date": "2026-10-31", "name": "Hari Raya Suci Saraswati", "kind": "libur_daerah" },
+        { "date": "2026-11-04", "name": "Hari Raya Suci Pagerwesi", "kind": "libur_daerah" }
+      ]
+    },
+    {
+      "code": "51",
+      "year": 2027,
+      "source": "Surat Edaran Gubernur Bali Nomor B.30.800.1.6.2/74173/PK/BKPSDM tentang Hari Libur Nasional dan Cuti Bersama Tahun 2027",
+      "sourceUrl": "https://brida.bulelengkab.go.id/informasi/detail/bank-data/28_surat-edaran-gubernur-bali-nomor-b3080016274173pkbkpsdm-tentang-hari-libur-nasional-dan-cuti-bersama-tahun-2027",
+      "holidays": [
+        { "date": "2027-01-06", "name": "Hari Raya Suci Siwaratri", "kind": "libur_daerah" },
+        { "date": "2027-01-12", "name": "Hari Raya Suci Penampahan Galungan", "kind": "libur_daerah" },
+        { "date": "2027-01-13", "name": "Hari Raya Suci Galungan", "kind": "libur_daerah" },
+        { "date": "2027-01-14", "name": "Hari Raya Suci Umanis Galungan", "kind": "libur_daerah" },
+        { "date": "2027-01-22", "name": "Hari Raya Suci Penampahan Kuningan", "kind": "libur_daerah" },
+        { "date": "2027-01-23", "name": "Hari Raya Suci Kuningan", "kind": "libur_daerah" },
+        { "date": "2027-03-07", "name": "Hari Raya Suci Tawur Kesanga", "kind": "libur_daerah" },
+        { "date": "2027-03-09", "name": "Hari Raya Suci Ngembak Geni", "kind": "libur_daerah" },
+        { "date": "2027-05-29", "name": "Hari Raya Suci Saraswati", "kind": "libur_daerah" },
+        { "date": "2027-06-02", "name": "Hari Raya Suci Pagerwesi", "kind": "libur_daerah" },
+        { "date": "2027-08-10", "name": "Hari Raya Suci Penampahan Galungan", "kind": "libur_daerah" },
+        { "date": "2027-08-11", "name": "Hari Raya Suci Galungan", "kind": "libur_daerah" },
+        { "date": "2027-08-12", "name": "Hari Raya Suci Umanis Galungan", "kind": "libur_daerah" },
+        { "date": "2027-08-20", "name": "Hari Raya Suci Penampahan Kuningan", "kind": "libur_daerah" },
+        { "date": "2027-08-21", "name": "Hari Raya Suci Kuningan", "kind": "libur_daerah" },
+        { "date": "2027-12-25", "name": "Hari Raya Suci Saraswati", "kind": "libur_daerah" },
+        { "date": "2027-12-29", "name": "Hari Raya Suci Pagerwesi", "kind": "libur_daerah" }
+      ]
+    }
+  ]
+}

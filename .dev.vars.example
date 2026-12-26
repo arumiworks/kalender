@@ -1,0 +1,5 @@
+# Copy to .dev.vars for local Worker secrets. Never commit real values.
+BACKBLAZE_ENDPOINT=
+BACKBLAZE_BUCKETNAME=
+BACKBLAZE_KEYID=
+BACKBLAZE_APPLICATIONKEY=
