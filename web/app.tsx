@@ -28,7 +28,7 @@ export function App() {
           <Route path="/tahun/:year" element={<Year />} />
           <Route path="/hari/:date" element={<Day />} />
           <Route path="/panduan" element={<Guide />} />
-          <Route path="*" element={<Notice title="Halaman ini tidak ada" body="Alamatnya mungkin salah ketik atau sudah berubah." action={{ label: 'Buka kalender', to: '/' }} />} />
+          <Route path="*" element={<Notice title="Halaman ini tidak ditemukan" body="Periksa alamatnya, atau buka kalender." action={{ label: 'Buka kalender', to: '/' }} />} />
         </Routes></Suspense></Guard>
       </main>
       <Footer />

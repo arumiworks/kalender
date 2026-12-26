@@ -26,25 +26,25 @@ const DayQuery = z.object({ date: z.string(), wilayah: blank(z.string().regex(/^
 const app = new Hono<Env>()
 app.use('/api/*', cors({ origin: '*', allowMethods: ['GET'] }))
 app.use('/api/*', async (c, next) => { await next(); if (c.res.ok) c.header('Cache-Control', 'public, max-age=300') })
-const missing = { message: 'Data ini tidak ada.' }
+const missing = { message: 'Data ini tidak ditemukan.' }
 
 app.get('/api/v1/meta', async (c) => c.json(await meta(c.env.DB)))
 app.get('/api/v1/regions', async (c) => c.json(await regions(c.env.DB)))
 app.get('/api/v1/holidays', async (c) => {
   const f = HolidayQuery.safeParse(c.req.query())
-  if (!f.success) return c.json({ message: 'Saringannya tidak dikenal.', issues: f.error.issues.map((i) => i.path.join('.')) }, 400)
+  if (!f.success) return c.json({ message: 'Pilihan ini tidak dikenali. Periksa tahun, bulan, dan daerah.', issues: f.error.issues.map((i) => i.path.join('.')) }, 400)
   const r = await listHolidays(c.env.DB, f.data.year, f.data.month, f.data.kind, f.data.wilayah)
   return r ? c.json(r) : c.json(missing, 404)
 })
 app.get('/api/v1/day', async (c) => {
   const f = DayQuery.safeParse(c.req.query())
-  if (!f.success || !isDate(f.data.date)) return c.json({ message: 'Tanggal harus berbentuk 2026-12-27.' }, 400)
+  if (!f.success || !isDate(f.data.date)) return c.json({ message: 'Tulis tanggal seperti 2026-12-27.' }, 400)
   const r = await oneDay(c.env.DB, f.data.date, f.data.wilayah)
   return r ? c.json(r) : c.json(missing, 404)
 })
 app.get('/api/v1/month', async (c) => {
   const f = MonthQuery.safeParse(c.req.query())
-  if (!f.success) return c.json({ message: 'Saringannya tidak dikenal.' }, 400)
+  if (!f.success) return c.json({ message: 'Pilihan ini tidak dikenali. Periksa tahun, bulan, dan daerah.' }, 400)
   const r = await oneMonth(c.env.DB, f.data.year, f.data.month, f.data.wilayah)
   return r ? c.json(r) : c.json(missing, 404)
 })
@@ -60,7 +60,7 @@ app.post('/mcp', async (c) => {
 app.all('/mcp', (c) => c.text('Send JSON-RPC with POST.', 405, { Allow: 'POST' }))
 
 app.get('/assets/*', async (c) => { const r = await c.env.ASSETS.fetch(c.req.raw); return r.headers.get('Content-Type')?.startsWith('text/html') ? c.text('Not found', 404) : r })
-app.notFound((c) => c.json({ message: 'Alamat ini tidak ada.' }, 404))
-app.onError((e, c) => { console.error(e); return c.json({ message: 'Data belum bisa dimuat. Coba lagi sebentar lagi.' }, 500) })
+app.notFound((c) => c.json({ message: 'Alamat ini tidak ditemukan.' }, 404))
+app.onError((e, c) => { console.error(e); return c.json({ message: 'Data belum bisa dimuat. Coba lagi.' }, 500) })
 
 export default app

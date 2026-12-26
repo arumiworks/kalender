@@ -33,9 +33,9 @@ describe('calendar api', () => {
     expect(body.items.every((i: { kind: string }) => i.kind === 'cuti_bersama')).toBe(true)
   })
   it('rejects bad filters and unknown years', async () => {
-    expect((await get('/api/v1/day?date=27-12-2026')).status).toBe(400)
-    expect((await get('/api/v1/holidays?year=1999')).status).toBe(400)
-    expect((await get('/api/v1/month?year=2024&month=1')).status).toBe(404)
+    expect((await get('/api/v1/day?date=27-12-2026')).body.message).toBe('Tulis tanggal seperti 2026-12-27.')
+    expect((await get('/api/v1/holidays?year=1999')).body.message).toBe('Pilihan ini tidak dikenali. Periksa tahun, bulan, dan daerah.')
+    expect((await get('/api/v1/month?year=2024&month=1')).body.message).toBe('Data ini tidak ditemukan.')
   })
   it('lists every province and kabupaten or kota', async () => {
     const { body } = await get('/api/v1/regions')

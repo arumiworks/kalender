@@ -40,7 +40,7 @@ export async function mcp(body: unknown, db: D1Database) {
     const parsed = t.input.safeParse(m.params?.arguments ?? {})
     if (!parsed.success) return ok({ isError: true, content: [{ type: 'text', text: 'Argumen tidak lengkap.' }] })
     const result = await t.run(parsed.data as never, db)
-    if (result == null) return ok({ isError: true, content: [{ type: 'text', text: 'Data ini tidak ada.' }] })
+    if (result == null) return ok({ isError: true, content: [{ type: 'text', text: 'Data ini tidak ditemukan.' }] })
     return ok({ content: [{ type: 'text', text: JSON.stringify(result) }] })
   }
   return fail(-32601, 'Unknown method.')
@@ -50,7 +50,7 @@ export function llms(origin: string, info: Awaited<ReturnType<typeof meta>>) {
   return [
     '# Kalender',
     '',
-    'Kalender libur nasional, cuti bersama, libur daerah, dan hari Minggu. Setiap provinsi dan kabupaten atau kota punya kalender turunan. API hanya dibaca, tanpa kunci.',
+    'Kalender libur nasional, cuti bersama, libur daerah, dan hari Minggu. Setiap provinsi dan kabupaten atau kota punya kalender sendiri. API hanya dibaca, tanpa kunci.',
     '',
     `- ${origin}/api/v1/meta`,
     `- ${origin}/api/v1/holidays?year=2026&month=12&kind=libur_nasional`,

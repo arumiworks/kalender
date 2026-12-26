@@ -26,5 +26,7 @@ describe('pages', () => {
     expect(await screen.findByRole('heading', { name: 'Kalender libur' })).toBeTruthy()
     expect((await screen.findAllByText('Kelahiran Yesus Kristus')).length).toBeGreaterThan(0)
     expect(screen.getAllByText('Hari Minggu').length).toBeGreaterThan(0)
+    expect(screen.getByText('Libur nasional')).toBeTruthy()
+    expect(screen.queryByText('Libur nasional, cuti bersama, libur daerah, dan setiap hari Minggu. Waktu WIB.')).toBeNull()
   })
 })

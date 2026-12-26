@@ -1,4 +1,4 @@
-import { Button, Column, Grid, Select, SelectItem, Tag } from '@carbon/react'
+import { Button, Column, Grid, Select, SelectItem } from '@carbon/react'
 import { Link, useSearchParams } from 'react-router'
 import { MONTHS, WEEKDAYS, todayIn } from '../../shared/dates.ts'
 import { kindLabel, kindShort } from '../../shared/holiday.ts'
@@ -30,7 +30,7 @@ export default function Home() {
     <Grid className="page">
       <Column sm={4} md={8} lg={10}>
         <h1 className="type-page">Kalender libur</h1>
-        <p className="type-lead mt-4 text-secondary">{place ? `${place.name}. ` : ''}Libur nasional, cuti bersama, libur daerah, dan setiap hari Minggu. Waktu {data.data?.zoneLabel ?? 'WIB'}.</p>
+        <p className="type-lead mt-4 text-secondary">{place ? `${place.name}. ` : ''}Waktu {data.data?.zoneLabel ?? 'WIB'}.</p>
       </Column>
       <Column sm={4} md={8} lg={16} className="mt-8">
         <div className="flex flex-wrap items-end gap-4">
@@ -54,8 +54,12 @@ export default function Home() {
       </Column>
       <Column sm={4} md={8} lg={16} className="mt-8">
         {data.error ? <div><p className="type-lead mb-4">{data.error.message}</p><Button kind="tertiary" onClick={data.retry}>Coba lagi</Button></div>
-          : !data.data ? <p className="type-body text-secondary">Memuat kalender</p>
-          : (
+          : !data.data ? (
+            <div className="cal" aria-busy="true" aria-label="Memuat kalender">
+              {WEEKDAYS.map((d) => <div key={d} className="type-help bg-muted px-2 py-2">{d}</div>)}
+              {Array.from({ length: 35 }, (_, i) => <div key={i} className="cal-skel" />)}
+            </div>
+          ) : (
             <>
               <div className="cal" role="grid" aria-label={`${MONTHS[month - 1]} ${year}`}>
                 {WEEKDAYS.map((d) => <div key={d} className="type-help bg-muted px-2 py-2">{d}</div>)}
@@ -69,16 +73,21 @@ export default function Home() {
                 ))}
               </div>
               <h2 className="type-section mt-10">Libur bulan ini</h2>
-              {wilayah && data.data.localSources.length === 0 && <p className="type-body mt-4 text-secondary">Belum ada keputusan daerah yang tercatat untuk tahun ini. Kalender ini mengikuti libur nasional.</p>}
-              {data.data.localSources.map((s) => <p key={s.sourceUrl} className="type-body mt-4 text-secondary">Keputusan daerah: <a className="cds--link" href={s.sourceUrl}>{s.source}</a></p>)}
-              {holidays.length === 0 ? <p className="type-lead mt-4 text-secondary">Tidak ada libur nasional, cuti bersama, atau libur daerah di bulan ini. Hari Minggu tetap libur.</p>
-                : <ul className="mt-4 divide-y divide-line">{holidays.map((day) => (
-                  <li key={day.date} className="py-3">
-                    <Link className="cds--link" to={dayTo(day.date)}>{Number(day.date.slice(8))} {MONTHS[month - 1]} {year}</Link>
-                    <span className="ml-3 type-body">{day.marks.filter((m) => m.kind !== 'minggu').map((m) => m.name).join(', ')}</span>
-                    <span className="ml-3">{day.marks.filter((m) => m.kind !== 'minggu').map((m) => <Tag key={m.kind} type={m.kind === 'cuti_bersama' ? 'cool-gray' : 'blue'} size="sm">{kindLabel(m.kind)}</Tag>)}</span>
-                  </li>
-                ))}</ul>}
+              {wilayah && data.data.localSources.length === 0 && <p className="type-body mt-4 text-secondary">Tahun ini belum ada libur daerah yang tercatat. Kalender mengikuti libur nasional.</p>}
+              {data.data.localSources.map((s) => <p key={s.sourceUrl} className="type-body mt-4 text-secondary">Sumber daerah: <a className="cds--link" href={s.sourceUrl}>{s.source}</a></p>)}
+              {holidays.length === 0 ? <p className="type-lead mt-4 text-secondary">Bulan ini tidak ada libur nasional, cuti bersama, atau libur daerah.</p>
+                : <ul className="mt-4 divide-y divide-line">{holidays.map((day) => {
+                  const marks = day.marks.filter((m) => m.kind !== 'minggu')
+                  return (
+                    <li key={day.date}>
+                      <Link className="row-link" to={dayTo(day.date)}>
+                        <span className="cds--link tnum">{Number(day.date.slice(8))} {MONTHS[month - 1]} {year}</span>
+                        <span className="type-body">{marks.map((m) => m.name).join(', ')}</span>
+                        <span className="type-help text-secondary">{marks.map((m) => kindLabel(m.kind)).join(', ')}</span>
+                      </Link>
+                    </li>
+                  )
+                })}</ul>}
             </>
           )}
       </Column>

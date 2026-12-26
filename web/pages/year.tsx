@@ -1,4 +1,4 @@
-import { Button, Column, Grid, Select, SelectItem, Tag } from '@carbon/react'
+import { Button, Column, Grid, Select, SelectItem } from '@carbon/react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { MONTHS, todayInJakarta } from '../../shared/dates.ts'
 import { kindLabel } from '../../shared/holiday.ts'
@@ -32,7 +32,7 @@ export default function Year() {
     <Grid className="page">
       <Column sm={4} md={8} lg={12}>
         <h1 className="type-page">Tahun {year}</h1>
-        <p className="type-lead mt-4 text-secondary">Setiap hari Minggu adalah hari libur. {wilayah ? 'Daftar ini memuat libur nasional, cuti bersama, dan keputusan daerah.' : 'Pilih provinsi atau kabupaten atau kota untuk melihat keputusan daerah.'}</p>
+        {!wilayah && <p className="type-lead mt-4 text-secondary">Pilih daerah untuk melihat libur daerah.</p>}
         <div className="mt-6 flex flex-wrap items-end gap-4">
           <Select id="tahun-provinsi" labelText="Provinsi" value={provinceCode} onChange={(e) => setWilayah(e.target.value)}>
             <SelectItem value="" text="Indonesia" />
@@ -43,19 +43,24 @@ export default function Year() {
             {(province?.children ?? []).map((c) => <SelectItem key={c.code} value={c.code} text={c.name} />)}
           </Select>
         </div>
-        {meta.data && <p className="mt-4 flex flex-wrap gap-3">{meta.data.years.map((y) => <Button key={y.year} as={Link} to={yearTo(y.year)} kind={y.year === year ? 'primary' : 'tertiary'} size="sm">{y.year}</Button>)}</p>}
+        {meta.data && <p className="mt-4 flex flex-wrap gap-3">{meta.data.years.map((y) => <Button key={y.year} as={Link} to={yearTo(y.year)} kind="tertiary" size="sm" aria-current={y.year === year ? 'page' : undefined}>{y.year}</Button>)}</p>}
         {info && <p className="type-body mt-6 text-secondary">Dasar hukum: <a className="cds--link" href={info.legalUrl}>{info.legal}</a></p>}
       </Column>
       <Column sm={4} md={8} lg={16} className="mt-8">
         {error ? <div><p className="type-lead mb-4">{error.message}</p><Button kind="tertiary" onClick={() => { nasional.retry(); cuti.retry(); daerah.retry(); fakultatif.retry() }}>Coba lagi</Button></div>
-          : !nasional.data || !cuti.data || (wilayah && (!daerah.data || !fakultatif.data)) ? <p className="type-body text-secondary">Memuat daftar libur</p>
-          : items.length === 0 ? <p className="type-lead text-secondary">Belum ada libur nasional untuk tahun ini.</p>
+          : !nasional.data || !cuti.data || (wilayah && (!daerah.data || !fakultatif.data)) ? (
+            <ul className="divide-y divide-line" aria-busy="true" aria-label="Memuat daftar libur">
+              {Array.from({ length: 8 }, (_, i) => <li key={i} className="row-skel" />)}
+            </ul>
+          ) : items.length === 0 ? <p className="type-lead text-secondary">Belum ada libur nasional untuk tahun ini.</p>
           : <ul className="divide-y divide-line">{items.map((item) => (
-            <li key={`${item.date}-${item.kind}`} className="flex flex-wrap items-baseline gap-3 py-3">
-              <Link className="cds--link tnum" to={dayTo(item.date)}>{Number(item.date.slice(8))} {MONTHS[Number(item.date.slice(5, 7)) - 1]} {item.date.slice(0, 4)}</Link>
-              <span className="type-body">{item.name}</span>
-              <Tag type={item.kind === 'cuti_bersama' ? 'cool-gray' : 'blue'} size="sm">{kindLabel(item.kind)}</Tag>
-              <span className="type-help text-secondary">{item.weekday}</span>
+            <li key={`${item.date}-${item.kind}`}>
+              <Link className="row-link" to={dayTo(item.date)}>
+                <span className="cds--link tnum">{Number(item.date.slice(8))} {MONTHS[Number(item.date.slice(5, 7)) - 1]} {item.date.slice(0, 4)}</span>
+                <span className="type-body">{item.name}</span>
+                <span className="type-help text-secondary">{kindLabel(item.kind)}</span>
+                <span className="type-help text-secondary">{item.weekday}</span>
+              </Link>
             </li>
           ))}</ul>}
       </Column>

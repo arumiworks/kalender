@@ -13,7 +13,7 @@ export async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   if (cache.has(path)) return cache.get(path) as T
   const r = await fetch(`/api/v1${path}`, signal ? { signal } : {})
   const body = await r.json().catch(() => null) as { message?: string } | null
-  if (!r.ok || !body) throw new ApiError(r.status, body?.message ?? 'Data belum bisa dimuat.')
+  if (!r.ok || !body) throw new ApiError(r.status, body?.message ?? 'Data belum bisa dimuat. Coba lagi.')
   cache.set(path, body)
   return body as T
 }
@@ -23,7 +23,7 @@ export function useApi<T>(path: string | null) {
   useEffect(() => {
     if (!path) return
     const c = new AbortController()
-    get<T>(path, c.signal).then((data) => set({ path, data }), (e) => { if (!c.signal.aborted) set({ path, error: e instanceof ApiError ? e : new ApiError(0, 'Sambungan terputus.') }) })
+    get<T>(path, c.signal).then((data) => set({ path, data }), (e) => { if (!c.signal.aborted) set({ path, error: e instanceof ApiError ? e : new ApiError(0, 'Sambungan terputus. Coba lagi.') }) })
     return () => c.abort()
   }, [path, n])
   const fresh = state.path === path
