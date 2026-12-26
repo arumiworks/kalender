@@ -3,11 +3,13 @@ import { Link, useLocation } from 'react-router'
 
 const LINKS = [['/', 'Bulan'], ['/tahun', 'Tahun'], ['/panduan', 'API']] as const
 export function Header() {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const wilayah = new URLSearchParams(search).get('wilayah')
+  const href = (to: string) => (wilayah && (to === '/' || to === '/tahun') ? `${to}?wilayah=${wilayah}` : to)
   const here = (to: string) => (to === '/' ? pathname === '/' || pathname.startsWith('/hari/') : pathname.startsWith(to))
   return (
     <HeaderContainer render={({ isSideNavExpanded, onClickSideNavExpand }) => {
-      const items = (close?: () => void) => LINKS.map(([to, name]) => <HeaderMenuItem key={to} as={Link} to={to} isActive={here(to)} {...(close ? { onClick: close } : {})}>{name}</HeaderMenuItem>)
+      const items = (close?: () => void) => LINKS.map(([to, name]) => <HeaderMenuItem key={to} as={Link} to={href(to)} isActive={here(to)} {...(close ? { onClick: close } : {})}>{name}</HeaderMenuItem>)
       return (
         <Shell aria-label="Kalender">
           <SkipToContent href="#isi">Langsung ke isi</SkipToContent>

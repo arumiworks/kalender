@@ -1,20 +1,21 @@
 import { z } from 'zod'
 import { isDate } from '../shared/dates.ts'
 import { KINDS } from '../shared/holiday.ts'
-import { listHolidays, meta, oneDay, oneMonth } from './calendar.ts'
+import { listHolidays, meta, oneDay, oneMonth, regions } from './calendar.ts'
 
 const tool = <S extends z.ZodObject>(description: string, input: S, run: (a: z.infer<S>, db: D1Database) => Promise<unknown>) => ({ description, input, run })
 const TOOLS = {
-  get_day: tool('Read one date: weekday, whether it is a holiday, and the national holiday, joint leave or Sunday marks.',
-    z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe('Date as YYYY-MM-DD') }),
-    async (a, db) => { if (!isDate(a.date)) return null; return oneDay(db, a.date) }),
-  list_holidays: tool('List holidays in a year, optionally one month or one kind. Sunday is a holiday in this calendar.',
-    z.object({ year: z.number().int().min(2000).max(2100), month: z.number().int().min(1).max(12).optional(), kind: z.enum(KINDS).optional() }),
-    (a, db) => listHolidays(db, a.year, a.month, a.kind)),
-  get_month: tool('Read every day of one month, including Sundays and working days.',
-    z.object({ year: z.number().int().min(2000).max(2100), month: z.number().int().min(1).max(12) }),
-    (a, db) => oneMonth(db, a.year, a.month)),
+  get_day: tool('Read one date: weekday, whether it is a holiday, and the national holiday, joint leave, local day or Sunday marks.',
+    z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe('Date as YYYY-MM-DD'), wilayah: z.string().regex(/^\d{2}(\.\d{2})?$/).optional().describe('Province code such as 51, or kabupaten/kota code such as 51.03') }),
+    async (a, db) => { if (!isDate(a.date)) return null; return oneDay(db, a.date, a.wilayah) }),
+  list_holidays: tool('List holidays in a year, optionally one month, one kind, or one region. Sunday is a holiday in this calendar.',
+    z.object({ year: z.number().int().min(2000).max(2100), month: z.number().int().min(1).max(12).optional(), kind: z.enum(KINDS).optional(), wilayah: z.string().regex(/^\d{2}(\.\d{2})?$/).optional() }),
+    (a, db) => listHolidays(db, a.year, a.month, a.kind, a.wilayah)),
+  get_month: tool('Read every day of one month, including Sundays and working days. Pass wilayah to use that region calendar.',
+    z.object({ year: z.number().int().min(2000).max(2100), month: z.number().int().min(1).max(12), wilayah: z.string().regex(/^\d{2}(\.\d{2})?$/).optional() }),
+    (a, db) => oneMonth(db, a.year, a.month, a.wilayah)),
   get_meta: tool('List the years this calendar holds, with sources and counts.', z.object({}), (_, db) => meta(db)),
+  list_regions: tool('List every province and its kabupaten or kota, with the local time zone.', z.object({}), (_, db) => regions(db)),
 }
 
 type Rpc = { jsonrpc?: string; id?: string | number | null; method?: string; params?: Record<string, unknown> }
@@ -49,12 +50,13 @@ export function llms(origin: string, info: Awaited<ReturnType<typeof meta>>) {
   return [
     '# Kalender',
     '',
-    'Kalender libur nasional, cuti bersama, dan hari Minggu. API hanya dibaca, tanpa kunci.',
+    'Kalender libur nasional, cuti bersama, libur daerah, dan hari Minggu. Setiap provinsi dan kabupaten atau kota punya kalender turunan. API hanya dibaca, tanpa kunci.',
     '',
     `- ${origin}/api/v1/meta`,
     `- ${origin}/api/v1/holidays?year=2026&month=12&kind=libur_nasional`,
     `- ${origin}/api/v1/day?date=2026-12-27`,
-    `- ${origin}/api/v1/month?year=2026&month=12`,
+    `- ${origin}/api/v1/regions`,
+    `- ${origin}/api/v1/month?year=2026&month=6&wilayah=51.03`,
     `- ${origin}/mcp`,
     '',
     `Tahun: ${info.years.map((y) => y.year).join(', ') || 'belum ada'}.`,

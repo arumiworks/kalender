@@ -1,6 +1,6 @@
 # Deployment
 
-A push to `main` runs `.github/workflows/deploy.yml`: tests, build, SQL from `data/holidays.json`, find or create the D1 database `kalender`, migrations, then the Worker. A pull request does the same on the Worker and database `kalender-preview`. The deploy does not fetch a holiday API.
+A push to `main` runs `.github/workflows/deploy.yml`: tests, build, SQL from `data/holidays.json`, `data/regions.json` and `data/regional.json`, find or create the D1 database `kalender`, migrations, then the Worker. A pull request does the same on the Worker and database `kalender-preview`. The deploy does not fetch a holiday API.
 
 Repository secrets:
 

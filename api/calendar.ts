@@ -1,5 +1,6 @@
 import { dayOf, kindLabel, type Holiday, type Kind, type Override } from '../shared/holiday.ts'
 import { isDate, monthDates, padMonth, yearDates } from '../shared/dates.ts'
+import { zoneLabel } from '../shared/regions.ts'
 
 type YearRow = { year: number; source: string; source_url: string; legal: string; legal_url: string }
 type HolidayRow = { date: string; name: string; kind: Holiday['kind'] }
@@ -11,6 +12,19 @@ async function years(db: D1Database) {
 
 async function holidaysForYear(db: D1Database, year: number) {
   return (await db.prepare('SELECT date, name, kind FROM holiday WHERE year = ? ORDER BY date, kind').bind(year).all<HolidayRow>()).results
+}
+
+type RegionRow = { code: string; parent: string | null; name: string; kind: string; zone: string }
+async function regionOf(db: D1Database, code: string) {
+  return db.prepare('SELECT code, parent, name, kind, zone FROM region WHERE code = ?').bind(code).first<RegionRow>()
+}
+
+async function localFor(db: D1Database, code: string, year: number) {
+  const codes = code.includes('.') ? [code.slice(0, 2), code] : [code]
+  const rows = (await db.prepare(`SELECT date, name, kind, code, source, source_url FROM regional_holiday WHERE year = ? AND code IN (${codes.map(() => '?').join(',')})`).bind(year, ...codes).all<{ date: string; name: string; kind: Holiday['kind']; code: string; source: string; source_url: string }>()).results
+  const byKey = new Map<string, Holiday>()
+  for (const row of rows) byKey.set(`${row.date}:${row.kind}`, { date: row.date, name: row.name, kind: row.kind })
+  return { holidays: [...byKey.values()], sources: [...new Map(rows.map((row) => [row.code, { source: row.source, sourceUrl: row.source_url }])).values()] }
 }
 
 async function overrideOn(db: D1Database, date: string): Promise<Override | null> {
@@ -38,35 +52,63 @@ export async function meta(db: D1Database) {
       cutiBersama: holidays.filter((h) => h.kind === 'cuti_bersama').length,
     }
   }))
-  return { updatedAt, zone: 'Asia/Jakarta', years: counts }
+  const provinces = (await db.prepare("SELECT COUNT(*) AS n FROM region WHERE kind = 'provinsi'").first<{ n: number }>())?.n ?? 0
+  const places = (await db.prepare("SELECT COUNT(*) AS n FROM region WHERE kind != 'provinsi'").first<{ n: number }>())?.n ?? 0
+  return { updatedAt, zone: 'Asia/Jakarta', years: counts, provinces, places }
 }
 
-export async function listHolidays(db: D1Database, year: number, month?: number, kind?: Kind) {
+export async function regions(db: D1Database) {
+  const rows = (await db.prepare('SELECT code, parent, name, kind, zone FROM region ORDER BY code').all<RegionRow>()).results
+  return {
+    provinces: rows.filter((row) => row.kind === 'provinsi').map((province) => ({
+      code: province.code, name: province.name, zone: province.zone, zoneLabel: zoneLabel(province.zone),
+      children: rows.filter((row) => row.parent === province.code).map((child) => ({ code: child.code, name: child.name, kind: child.kind })),
+    })),
+  }
+}
+
+async function place(db: D1Database, code?: string) {
+  if (!code) return { region: null, missing: false }
+  const region = await regionOf(db, code)
+  return { region, missing: !region }
+}
+
+export async function listHolidays(db: D1Database, year: number, month?: number, kind?: Kind, code?: string) {
+  const placed = await place(db, code)
+  if (placed.missing) return null
   const holidays = await holidaysForYear(db, year)
   if (!holidays.length && !(await db.prepare('SELECT year FROM year_info WHERE year = ?').bind(year).first())) return null
+  const local = code ? await localFor(db, code, year) : { holidays: [], sources: [] }
+  const combined = [...holidays, ...local.holidays]
   const overrides = await overridesForYear(db, year)
   const dates = month ? monthDates(year, month) : yearDates(year)
   const items = dates.flatMap((date) => {
-    const day = dayOf(date, holidays, overrides[date] ?? null)
+    const day = dayOf(date, combined, overrides[date] ?? null)
     return day.marks.filter((m) => !kind || m.kind === kind).map((m) => ({ date, name: m.name, kind: m.kind, label: kindLabel(m.kind), weekday: day.weekday }))
   })
-  return { year, month: month ?? null, kind: kind ?? null, total: items.length, items }
+  return { year, month: month ?? null, kind: kind ?? null, wilayah: placed.region, total: items.length, items }
 }
 
-export async function oneDay(db: D1Database, date: string) {
+export async function oneDay(db: D1Database, date: string, code?: string) {
   if (!isDate(date)) return null
+  const placed = await place(db, code)
+  if (placed.missing) return null
   const year = Number(date.slice(0, 4))
   const known = await db.prepare('SELECT year FROM year_info WHERE year = ?').bind(year).first()
   if (!known) return null
-  const holidays = await holidaysForYear(db, year)
-  return dayOf(date, holidays, await overrideOn(db, date))
+  const local = code ? await localFor(db, code, year) : { holidays: [], sources: [] }
+  const holidays = [...await holidaysForYear(db, year), ...local.holidays]
+  return { ...dayOf(date, holidays, await overrideOn(db, date)), wilayah: placed.region, zoneLabel: zoneLabel(placed.region?.zone ?? 'Asia/Jakarta') }
 }
 
-export async function oneMonth(db: D1Database, year: number, month: number) {
+export async function oneMonth(db: D1Database, year: number, month: number, code?: string) {
+  const placed = await place(db, code)
+  if (placed.missing) return null
   const known = await db.prepare('SELECT year, source, source_url, legal, legal_url FROM year_info WHERE year = ?').bind(year).first<YearRow>()
   if (!known) return null
-  const holidays = await holidaysForYear(db, year)
+  const local = code ? await localFor(db, code, year) : { holidays: [], sources: [] }
+  const holidays = [...await holidaysForYear(db, year), ...local.holidays]
   const overrides = await overridesForYear(db, year)
   const days = monthDates(year, month).map((date) => dayOf(date, holidays, overrides[date] ?? null))
-  return { year, month, id: padMonth(year, month), source: known.source, days }
+  return { year, month, id: padMonth(year, month), source: known.source, wilayah: placed.region, zoneLabel: zoneLabel(placed.region?.zone ?? 'Asia/Jakarta'), localSources: local.sources, days }
 }

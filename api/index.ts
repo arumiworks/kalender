@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { isDate } from '../shared/dates.ts'
 import { KINDS } from '../shared/holiday.ts'
 import { llms, mcp } from './agent.ts'
-import { listHolidays, meta, oneDay, oneMonth } from './calendar.ts'
+import { listHolidays, meta, oneDay, oneMonth, regions } from './calendar.ts'
 
 export type Env = {
   Bindings: {
@@ -18,8 +18,10 @@ const HolidayQuery = z.object({
   year: z.coerce.number().int().min(2000).max(2100),
   month: blank(z.coerce.number().int().min(1).max(12)),
   kind: blank(z.enum(KINDS)),
+  wilayah: blank(z.string().regex(/^\d{2}(\.\d{2})?$/)),
 })
-const MonthQuery = z.object({ year: z.coerce.number().int().min(2000).max(2100), month: z.coerce.number().int().min(1).max(12) })
+const MonthQuery = z.object({ year: z.coerce.number().int().min(2000).max(2100), month: z.coerce.number().int().min(1).max(12), wilayah: blank(z.string().regex(/^\d{2}(\.\d{2})?$/)) })
+const DayQuery = z.object({ date: z.string(), wilayah: blank(z.string().regex(/^\d{2}(\.\d{2})?$/)) })
 
 const app = new Hono<Env>()
 app.use('/api/*', cors({ origin: '*', allowMethods: ['GET'] }))
@@ -27,22 +29,23 @@ app.use('/api/*', async (c, next) => { await next(); if (c.res.ok) c.header('Cac
 const missing = { message: 'Data ini tidak ada.' }
 
 app.get('/api/v1/meta', async (c) => c.json(await meta(c.env.DB)))
+app.get('/api/v1/regions', async (c) => c.json(await regions(c.env.DB)))
 app.get('/api/v1/holidays', async (c) => {
   const f = HolidayQuery.safeParse(c.req.query())
   if (!f.success) return c.json({ message: 'Saringannya tidak dikenal.', issues: f.error.issues.map((i) => i.path.join('.')) }, 400)
-  const r = await listHolidays(c.env.DB, f.data.year, f.data.month, f.data.kind)
+  const r = await listHolidays(c.env.DB, f.data.year, f.data.month, f.data.kind, f.data.wilayah)
   return r ? c.json(r) : c.json(missing, 404)
 })
 app.get('/api/v1/day', async (c) => {
-  const date = c.req.query('date') ?? ''
-  if (!isDate(date)) return c.json({ message: 'Tanggal harus berbentuk 2026-12-27.' }, 400)
-  const r = await oneDay(c.env.DB, date)
+  const f = DayQuery.safeParse(c.req.query())
+  if (!f.success || !isDate(f.data.date)) return c.json({ message: 'Tanggal harus berbentuk 2026-12-27.' }, 400)
+  const r = await oneDay(c.env.DB, f.data.date, f.data.wilayah)
   return r ? c.json(r) : c.json(missing, 404)
 })
 app.get('/api/v1/month', async (c) => {
   const f = MonthQuery.safeParse(c.req.query())
   if (!f.success) return c.json({ message: 'Saringannya tidak dikenal.' }, 400)
-  const r = await oneMonth(c.env.DB, f.data.year, f.data.month)
+  const r = await oneMonth(c.env.DB, f.data.year, f.data.month, f.data.wilayah)
   return r ? c.json(r) : c.json(missing, 404)
 })
 

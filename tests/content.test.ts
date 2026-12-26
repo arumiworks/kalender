@@ -4,6 +4,7 @@ import { dayOf, parseKemendesaCalendar, parseOverrides, parseRustYear, parseSeco
 import { isSunday } from '../shared/dates.ts'
 import { fetchYear } from '../scripts/fetch-year.ts'
 import { isOfficialUrl } from '../shared/sources.ts'
+import { localHolidays, parseRegional, parseRegions } from '../shared/regions.ts'
 
 const snapshot = parseSnapshot(JSON.parse(readFileSync('data/holidays.json', 'utf8')))
 const overrides = parseOverrides(JSON.parse(readFileSync('data/holiday-overrides.json', 'utf8')))
@@ -17,6 +18,16 @@ describe('snapshot', () => {
   })
   it('keeps the empty override file from the source repo', () => {
     expect(overrides.dates).toEqual({})
+  })
+  it('holds every province and kabupaten or kota', () => {
+    const regions = parseRegions(JSON.parse(readFileSync('data/regions.json', 'utf8')))
+    const regional = parseRegional(JSON.parse(readFileSync('data/regional.json', 'utf8')), regions)
+    expect(regions.provinces).toHaveLength(38)
+    expect(localHolidays(regional, '51.03', 2026).some((h) => h.name === 'Hari Raya Suci Galungan' && h.kind === 'libur_daerah')).toBe(true)
+    expect(localHolidays(regional, '51.03', 2027).some((h) => h.date === '2027-01-13')).toBe(true)
+    expect(localHolidays(regional, '34.03', 2026).some((h) => h.kind === 'libur_fakultatif')).toBe(true)
+    expect(localHolidays(regional, '34.71', 2026)).toEqual([])
+    expect(localHolidays(regional, '11.01', 2026)).toEqual([])
   })
   it('cites an official page for every stored year', () => {
     for (const year of Object.values(snapshot.years)) {

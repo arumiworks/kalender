@@ -19,8 +19,12 @@ export function weekdayIndex(value: string) { return utcDate(value).getUTCDay() 
 export function isSunday(value: string) { return weekdayIndex(value) === 0 }
 export function weekdayName(value: string) { return WEEKDAYS[weekdayIndex(value)]! }
 
+export function todayIn(zone: string, now = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
+}
+
 export function todayInJakarta(now = new Date()) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: ZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
+  return todayIn(ZONE, now)
 }
 
 export function formatLong(value: string) {

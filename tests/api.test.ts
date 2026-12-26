@@ -37,6 +37,26 @@ describe('calendar api', () => {
     expect((await get('/api/v1/holidays?year=1999')).status).toBe(400)
     expect((await get('/api/v1/month?year=2024&month=1')).status).toBe(404)
   })
+  it('lists every province and kabupaten or kota', async () => {
+    const { body } = await get('/api/v1/regions')
+    expect(body.provinces).toHaveLength(38)
+    expect(body.provinces.reduce((n: number, p: { children: unknown[] }) => n + p.children.length, 0)).toBe(514)
+  })
+  it('adds a Bali local day and keeps it off the national calendar', async () => {
+    const bali = await get('/api/v1/day?date=2026-06-17&wilayah=51.03')
+    expect(bali.body.marks.some((m: { kind: string; name: string }) => m.kind === 'libur_daerah' && m.name === 'Hari Raya Suci Galungan')).toBe(true)
+    expect(bali.body.zoneLabel).toBe('WITA')
+    const aceh = await get('/api/v1/day?date=2026-06-17&wilayah=11.01')
+    expect(aceh.body.marks.some((m: { kind: string }) => m.kind === 'libur_daerah' || m.kind === 'libur_fakultatif')).toBe(false)
+    const yogyakarta = await get('/api/v1/day?date=2026-06-17&wilayah=34.71')
+    expect(yogyakarta.body.marks.some((m: { kind: string }) => m.kind === 'libur_fakultatif')).toBe(false)
+    const gunungkidul = await get('/api/v1/day?date=2026-06-17&wilayah=34.03')
+    expect(gunungkidul.body.marks.some((m: { kind: string; name: string }) => m.kind === 'libur_fakultatif' && m.name === 'Hari Raya Galungan')).toBe(true)
+    expect(gunungkidul.body.isHoliday).toBe(false)
+    const national = await get('/api/v1/day?date=2026-06-17')
+    expect(national.body.marks.some((m: { kind: string }) => m.kind === 'libur_daerah' || m.kind === 'libur_fakultatif')).toBe(false)
+    expect((await get('/api/v1/month?year=2026&month=6&wilayah=99')).status).toBe(404)
+  })
 })
 
 describe('agents', () => {

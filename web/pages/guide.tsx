@@ -3,10 +3,11 @@ import { useTitle } from '../lib/api.ts'
 
 const ROWS = [
   ['GET /api/v1/meta', 'Tahun yang tersedia, sumber, dan jumlah libur'],
-  ['GET /api/v1/holidays?year=2026&month=12&kind=libur_nasional', 'Daftar libur. kind boleh libur_nasional, cuti_bersama, atau minggu'],
-  ['GET /api/v1/day?date=2026-12-27', 'Satu tanggal, termasuk hari Minggu'],
-  ['GET /api/v1/month?year=2026&month=12', 'Semua hari dalam satu bulan'],
-  ['POST /mcp', 'Alat untuk agent: get_day, list_holidays, get_month, get_meta'],
+  ['GET /api/v1/regions', 'Provinsi dan kabupaten atau kota, dengan zona waktu'],
+  ['GET /api/v1/holidays?year=2026&month=6&wilayah=51.03', 'Daftar libur. wilayah memakai kode provinsi atau kabupaten atau kota. kind boleh libur_nasional, cuti_bersama, libur_daerah, libur_fakultatif, atau minggu'],
+  ['GET /api/v1/day?date=2026-06-17&wilayah=51', 'Satu tanggal di satu daerah, termasuk hari Minggu'],
+  ['GET /api/v1/month?year=2026&month=6&wilayah=51.03', 'Semua hari dalam satu bulan untuk satu daerah'],
+  ['POST /mcp', 'Alat untuk agent: get_day, list_holidays, get_month, get_meta, list_regions'],
 ] as const
 
 export default function Guide() {

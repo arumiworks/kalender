@@ -1,6 +1,6 @@
 # Working in this repo
 
-Kalender is a public Indonesian holiday calendar. The site serves the copy in `data/holidays.json`. Every Sunday is a holiday. The site and the API are read-only. An update reads an official SKB, using `.claude/skills/update-calendar/SKILL.md`.
+Kalender is a public Indonesian holiday calendar. The site serves the copy in `data/holidays.json`, and every province and kabupaten or kota has a calendar derived from it. Every Sunday is a holiday. The site and the API are read-only. An update reads an official SKB or a regional decision, using `.claude/skills/update-calendar/SKILL.md`.
 
 ## Read in this order
 
@@ -24,7 +24,7 @@ Kalender is a public Indonesian holiday calendar. The site serves the copy in `d
 |---|---|
 | `pnpm install` | Install. Node 22.18 or newer, pnpm from `package.json`. |
 | `pnpm verify` | Everything CI runs. Run it before you push. |
-| `pnpm check:content` | Fast check of the holiday snapshot. |
+| `pnpm check:content` | Fast check of the holiday snapshot, the region list, and local days. |
 | `pnpm calendar:year <file>` | Store one year after an official check. |
 | `pnpm archive` | Copy the repo snapshot to B2. |
 | `pnpm db:local` | Apply migrations and the snapshot to local D1. |

@@ -1,8 +1,9 @@
 import { isDate, isSunday, weekdayName, yearDates } from './dates.ts'
 
-export const KINDS = ['libur_nasional', 'cuti_bersama', 'minggu'] as const
+export const KINDS = ['libur_nasional', 'cuti_bersama', 'libur_daerah', 'libur_fakultatif', 'minggu'] as const
 export type Kind = (typeof KINDS)[number]
 export type HolidayKind = Exclude<Kind, 'minggu'>
+export type LocalKind = 'libur_daerah' | 'libur_fakultatif'
 
 export type Holiday = { date: string; name: string; kind: HolidayKind }
 export type YearRecord = {
@@ -135,7 +136,7 @@ export function dayOf(date: string, holidays: Holiday[], override?: Override | n
   const marks: DayMark[] = holidaysOn(date, holidays, override).map((h) => ({ kind: h.kind, name: h.name }))
   const sunday = isSunday(date)
   if (sunday) marks.push({ kind: 'minggu', name: 'Hari Minggu' })
-  return { date, weekday: weekdayName(date), isSunday: sunday, isHoliday: marks.length > 0, marks }
+  return { date, weekday: weekdayName(date), isSunday: sunday, isHoliday: marks.some((mark) => mark.kind !== 'libur_fakultatif'), marks }
 }
 
 export function daysOfYear(year: number, holidays: Holiday[], overrides: Record<string, Override> = {}) {
@@ -143,9 +144,17 @@ export function daysOfYear(year: number, holidays: Holiday[], overrides: Record<
 }
 
 export function kindLabel(kind: Kind) {
-  return kind === 'libur_nasional' ? 'Libur nasional' : kind === 'cuti_bersama' ? 'Cuti bersama' : 'Hari Minggu'
+  if (kind === 'libur_nasional') return 'Libur nasional'
+  if (kind === 'cuti_bersama') return 'Cuti bersama'
+  if (kind === 'libur_daerah') return 'Libur daerah'
+  if (kind === 'libur_fakultatif') return 'Libur fakultatif'
+  return 'Hari Minggu'
 }
 
 export function kindShort(kind: Kind) {
-  return kind === 'libur_nasional' ? 'Libur' : kind === 'cuti_bersama' ? 'Cuti' : 'Minggu'
+  if (kind === 'libur_nasional') return 'Libur'
+  if (kind === 'cuti_bersama') return 'Cuti'
+  if (kind === 'libur_daerah') return 'Daerah'
+  if (kind === 'libur_fakultatif') return 'Khusus'
+  return 'Minggu'
 }
