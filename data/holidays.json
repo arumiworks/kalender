@@ -1,12 +1,11 @@
 {
   "version": 1,
-  "fetchedAt": "2026-12-26T18:02:27Z",
   "years": {
     "2026": {
       "year": 2026,
-      "source": "data-libur-nasional-indonesia",
-      "sourceUrl": "https://data-libur-nasional-indonesia.vercel.app/api/libur?year=2026",
-      "legal": "SKB 3 Menteri (Menag, Menaker, MenPAN-RB) Nomor 1497, 2, 5 Tahun 2025. Hari Libur Nasional dan Cuti Bersama Tahun 2026",
+      "source": "SKB 3 Menteri",
+      "sourceUrl": "https://www.setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2026",
+      "legal": "SKB 3 Menteri Nomor 1497 Tahun 2025, Nomor 2 Tahun 2025, dan Nomor 5 Tahun 2025",
       "legalUrl": "https://www.kemenkopmk.go.id/sites/default/files/pengumuman/2025-09/SKB%20Libur%20Nasional%20dan%20Cuti%20Bersama%20Tahun%202026.pdf",
       "holidays": [
         {
@@ -138,8 +137,8 @@
     },
     "2027": {
       "year": 2027,
-      "source": "rust.am",
-      "sourceUrl": "https://rust.am/data/libur-2027.json",
+      "source": "SKB 3 Menteri",
+      "sourceUrl": "https://www.setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2027",
       "legal": "SKB 3 Menteri Nomor 1205 Tahun 2026, Nomor 3 Tahun 2026, dan Nomor 2 Tahun 2026",
       "legalUrl": "https://www.setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2027",
       "holidays": [
@@ -275,5 +274,6 @@
         }
       ]
     }
-  }
+  },
+  "updatedAt": "2026-12-26T18:02:27Z"
 }

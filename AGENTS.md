@@ -1,13 +1,14 @@
 # Working in this repo
 
-Kalender is a public Indonesian holiday calendar. National holidays and joint leave come from the URLs used by bot-absensi-pusaka. Every Sunday is a holiday. The site and the API are read-only.
+Kalender is a public Indonesian holiday calendar. The site serves the copy in `data/holidays.json`. Every Sunday is a holiday. The site and the API are read-only. An update reads an official SKB, using `.claude/skills/update-calendar/SKILL.md`.
 
 ## Read in this order
 
 1. `docs/CONTEXT.md`: what the owner wants and has decided.
 2. `docs/PROGRESS.md`: what is done.
-3. Before any change to a screen: `DESIGN.md`.
-4. `docs/architecture.md`, `docs/api.md`, `docs/deployment.md`.
+3. The skill for an update: `.claude/skills/update-calendar/SKILL.md`.
+4. Before any change to a screen: `DESIGN.md`.
+5. `docs/architecture.md`, `docs/api.md`, `docs/deployment.md`.
 
 ## Rules
 
@@ -24,7 +25,8 @@ Kalender is a public Indonesian holiday calendar. National holidays and joint le
 | `pnpm install` | Install. Node 22.18 or newer, pnpm from `package.json`. |
 | `pnpm verify` | Everything CI runs. Run it before you push. |
 | `pnpm check:content` | Fast check of the holiday snapshot. |
-| `pnpm sync` | Fetch live holiday years, fall back to the repo or B2, write SQL. |
+| `pnpm calendar:year <file>` | Store one year after an official check. |
+| `pnpm archive` | Copy the repo snapshot to B2. |
 | `pnpm db:local` | Apply migrations and the snapshot to local D1. |
 
 ## Pull requests

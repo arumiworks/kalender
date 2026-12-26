@@ -4,10 +4,10 @@
 
 - Public month calendar, year list, day page, and API guide.
 - Read-only API, `llms.txt`, and MCP tools.
-- Holiday sync from the bot URLs, then the secondary host, then the fallback host, then B2, then the repo snapshot.
+- 2026 and 2027 are stored in the repo, checked against the SKB pages on setneg.go.id.
 - Sundays are holidays. Joint leave is marked apart from national holidays.
+- An agent updates a year with the `update-calendar` skill. The site does not fetch holiday APIs.
 
 ## Known limits
 
-- The Kemendesa host was down when the first snapshot was taken.
-- The secondary host had no 2027 data on that day.
+- 2028 is not stored yet. Add it when the official SKB is published.

@@ -6,6 +6,16 @@ export const SOURCES = {
 } as const
 
 export const ALLOWED_HOSTS = new Set(['api.kemendesa.link', 'data-libur-nasional-indonesia.vercel.app', 'rust.am'])
+export const OFFICIAL_HOSTS = new Set(['setneg.go.id', 'www.setneg.go.id', 'kemenag.go.id', 'www.kemenag.go.id', 'kemenkopmk.go.id', 'www.kemenkopmk.go.id'])
+
+export function isOfficialUrl(url: string) {
+  try {
+    const parsed = new URL(url)
+    return parsed.protocol === 'https:' && !parsed.username && !parsed.password && OFFICIAL_HOSTS.has(parsed.hostname)
+  } catch {
+    return false
+  }
+}
 
 export function kemendesaYearUrl(year: number) {
   return `${SOURCES.primaryBaseUrl}/holidays/${year}.json`

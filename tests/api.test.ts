@@ -2,8 +2,8 @@ import { env } from 'cloudflare:test'
 import { describe, expect, it } from 'vitest'
 import worker from '../api/index.ts'
 
-const get = async (path: string) => { const r = await worker.fetch(new Request(`https://kalender.test${path}`), env as never, {} as ExecutionContext); return { status: r.status, headers: r.headers, body: (r.headers.get('Content-Type')?.includes('json') ? await r.json() : await r.text()) as any } }
-const rpc = async (method: string, params?: unknown) => { const r = await worker.fetch(new Request('https://kalender.test/mcp', { method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }), env as never, {} as ExecutionContext); return (await r.json()) as any }
+const get = async (path: string) => { const r = await worker.request(`https://kalender.test${path}`, {}, env as never); return { status: r.status, headers: r.headers, body: (r.headers.get('Content-Type')?.includes('json') ? await r.json() : await r.text()) as any } }
+const rpc = async (method: string, params?: unknown) => { const r = await worker.request('https://kalender.test/mcp', { method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }, env as never); return (await r.json()) as any }
 
 describe('calendar api', () => {
   it('lists years and counts', async () => {

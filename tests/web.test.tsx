@@ -9,7 +9,7 @@ describe('pages', () => {
   it('shows the month calendar from the API', async () => {
     vi.stubGlobal('fetch', async (input: string) => {
       const url = String(input)
-      if (url.includes('/api/v1/meta')) return Response.json({ fetchedAt: '2026-12-26T00:00:00Z', zone: 'Asia/Jakarta', years: [{ year: 2026, source: 'data-libur-nasional-indonesia', sourceUrl: 'https://example.test', legal: 'SKB', legalUrl: 'https://example.test', liburNasional: 17, cutiBersama: 8 }] })
+      if (url.includes('/api/v1/meta')) return Response.json({ updatedAt: '2026-12-26T00:00:00Z', zone: 'Asia/Jakarta', years: [{ year: 2026, source: 'SKB 3 Menteri', sourceUrl: 'https://www.setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2026', legal: 'SKB', legalUrl: 'https://www.setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2026', liburNasional: 17, cutiBersama: 8 }] })
       if (url.includes('/api/v1/month')) {
         return Response.json({
           year: 2026, month: 12, id: '2026-12', source: 'data-libur-nasional-indonesia',

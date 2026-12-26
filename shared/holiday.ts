@@ -13,7 +13,7 @@ export type YearRecord = {
   legalUrl: string
   holidays: Holiday[]
 }
-export type Snapshot = { version: 1; fetchedAt: string; years: Record<string, YearRecord> }
+export type Snapshot = { version: 1; updatedAt: string; years: Record<string, YearRecord> }
 export type Override = { isHoliday: boolean; name: string | null; isCutiBersama: boolean }
 export type Overrides = { version: 1; dates: Record<string, Override> }
 
@@ -31,13 +31,13 @@ const KIND_SET = new Set<string>(['libur_nasional', 'cuti_bersama'])
 export function parseSnapshot(raw: unknown): Snapshot {
   if (!raw || typeof raw !== 'object') throw new Error('Snapshot is not an object')
   const s = raw as Snapshot
-  if (s.version !== 1 || typeof s.fetchedAt !== 'string' || !s.years || typeof s.years !== 'object') throw new Error('Snapshot metadata is invalid')
+  if (s.version !== 1 || typeof s.updatedAt !== 'string' || !s.years || typeof s.years !== 'object') throw new Error('Snapshot metadata is invalid')
   const years: Record<string, YearRecord> = {}
   for (const [key, year] of Object.entries(s.years)) {
     years[key] = parseYear(year, Number(key))
   }
   if (!Object.keys(years).length) throw new Error('Snapshot has no years')
-  return { version: 1, fetchedAt: s.fetchedAt, years }
+  return { version: 1, updatedAt: s.updatedAt, years }
 }
 
 export function parseYear(raw: unknown, expectYear?: number): YearRecord {

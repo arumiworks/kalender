@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { dayOf, parseKemendesaCalendar, parseOverrides, parseRustYear, parseSecondaryYear, parseSnapshot } from '../shared/holiday.ts'
 import { isSunday } from '../shared/dates.ts'
 import { fetchYear } from '../scripts/fetch-year.ts'
+import { isOfficialUrl } from '../shared/sources.ts'
 
 const snapshot = parseSnapshot(JSON.parse(readFileSync('data/holidays.json', 'utf8')))
 const overrides = parseOverrides(JSON.parse(readFileSync('data/holiday-overrides.json', 'utf8')))
@@ -16,6 +17,12 @@ describe('snapshot', () => {
   })
   it('keeps the empty override file from the source repo', () => {
     expect(overrides.dates).toEqual({})
+  })
+  it('cites an official page for every stored year', () => {
+    for (const year of Object.values(snapshot.years)) {
+      expect(isOfficialUrl(year.sourceUrl)).toBe(true)
+      expect(isOfficialUrl(year.legalUrl)).toBe(true)
+    }
   })
 })
 

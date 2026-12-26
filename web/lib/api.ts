@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Day, Kind } from '../../shared/holiday.ts'
 
-export type Meta = { fetchedAt: string | null; zone: string; years: { year: number; source: string; sourceUrl: string; legal: string; legalUrl: string; liburNasional: number; cutiBersama: number }[] }
+export type Meta = { updatedAt: string | null; zone: string; years: { year: number; source: string; sourceUrl: string; legal: string; legalUrl: string; liburNasional: number; cutiBersama: number }[] }
 export type Month = { year: number; month: number; id: string; source: string; days: Day[] }
 export type HolidayList = { year: number; month: number | null; kind: Kind | null; total: number; items: { date: string; name: string; kind: Kind; label: string; weekday: string }[] }
 

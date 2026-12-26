@@ -42,17 +42,14 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build && pnpm sync
+      - run: pnpm build && pnpm db:sql
       - run: node scripts/prepare-d1.ts && pnpm exec wrangler d1 migrations apply DB --remote
       - run: pnpm exec wrangler d1 execute DB --remote --yes --file=.sync.sql
       - name: Deploy the Worker and try it
         run: |
           set -o pipefail
           pnpm exec wrangler deploy | tee deploy.txt
-          printf '%s' "$BACKBLAZE_ENDPOINT" | pnpm exec wrangler secret put BACKBLAZE_ENDPOINT
-          printf '%s' "$BACKBLAZE_BUCKETNAME" | pnpm exec wrangler secret put BACKBLAZE_BUCKETNAME
-          printf '%s' "$BACKBLAZE_KEYID" | pnpm exec wrangler secret put BACKBLAZE_KEYID
-          printf '%s' "$BACKBLAZE_APPLICATIONKEY" | pnpm exec wrangler secret put BACKBLAZE_APPLICATIONKEY
+          pnpm archive
           URL=$(grep -oE 'https://[^ ]+\.workers\.dev' deploy.txt | head -1)
           curl -fsS --retry 5 --retry-all-errors "$URL/api/v1/meta" | head -c 300; echo
           echo "::notice title=Live::${URL:-address not found}"

@@ -5,16 +5,11 @@ import { isDate } from '../shared/dates.ts'
 import { KINDS } from '../shared/holiday.ts'
 import { llms, mcp } from './agent.ts'
 import { listHolidays, meta, oneDay, oneMonth } from './calendar.ts'
-import { refresh } from './refresh.ts'
 
 export type Env = {
   Bindings: {
     DB: D1Database
     ASSETS: Fetcher
-    BACKBLAZE_ENDPOINT?: string
-    BACKBLAZE_BUCKETNAME?: string
-    BACKBLAZE_KEYID?: string
-    BACKBLAZE_APPLICATIONKEY?: string
   }
 }
 
@@ -65,7 +60,4 @@ app.get('/assets/*', async (c) => { const r = await c.env.ASSETS.fetch(c.req.raw
 app.notFound((c) => c.json({ message: 'Alamat ini tidak ada.' }, 404))
 app.onError((e, c) => { console.error(e); return c.json({ message: 'Data belum bisa dimuat. Coba lagi sebentar lagi.' }, 500) })
 
-export default {
-  fetch: app.fetch,
-  scheduled: (_event: ScheduledEvent, env: Env['Bindings'], ctx: ExecutionContext) => { ctx.waitUntil(refresh(env)) },
-}
+export default app

@@ -11,7 +11,7 @@ export function buildSql(snapshot: Snapshot, overrides: Overrides) {
   for (const [date, o] of Object.entries(overrides.dates)) {
     sql.push(`INSERT INTO override (date, is_holiday, name, is_cuti_bersama) VALUES (${q(date)}, ${o.isHoliday ? 1 : 0}, ${q(o.name)}, ${o.isCutiBersama ? 1 : 0});`)
   }
-  sql.push(`INSERT INTO meta (key, value) VALUES ('fetchedAt', ${q(snapshot.fetchedAt)});`)
+  sql.push(`INSERT INTO meta (key, value) VALUES ('updatedAt', ${q(snapshot.updatedAt)});`)
   sql.push(`INSERT INTO meta (key, value) VALUES ('years', ${q(Object.keys(snapshot.years).sort().join(','))});`)
   return sql
 }

@@ -23,7 +23,7 @@ export default function Year() {
         <h1 className="type-page">Tahun {year}</h1>
         <p className="type-lead mt-4 text-secondary">Setiap hari Minggu adalah hari libur. Daftar ini hanya libur nasional dan cuti bersama.</p>
         {meta.data && <p className="mt-4 flex flex-wrap gap-3">{meta.data.years.map((y) => <Button key={y.year} as={Link} to={`/tahun/${y.year}`} kind={y.year === year ? 'primary' : 'tertiary'} size="sm">{y.year}</Button>)}</p>}
-        {info && <p className="type-body mt-6 text-secondary">Sumber data: {info.source}. Dasar hukum: <a className="cds--link" href={info.legalUrl}>{info.legal}</a></p>}
+        {info && <p className="type-body mt-6 text-secondary">Dasar hukum: <a className="cds--link" href={info.legalUrl}>{info.legal}</a></p>}
       </Column>
       <Column sm={4} md={8} lg={16} className="mt-8">
         {error ? <div><p className="type-lead mb-4">{error.message}</p><Button kind="tertiary" onClick={() => { nasional.retry(); cuti.retry() }}>Coba lagi</Button></div>

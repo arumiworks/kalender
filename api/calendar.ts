@@ -25,7 +25,7 @@ async function overridesForYear(db: D1Database, year: number) {
 
 export async function meta(db: D1Database) {
   const info = await years(db)
-  const fetchedAt = (await db.prepare("SELECT value FROM meta WHERE key = 'fetchedAt'").first<{ value: string }>())?.value ?? null
+  const updatedAt = (await db.prepare("SELECT value FROM meta WHERE key = 'updatedAt'").first<{ value: string }>())?.value ?? null
   const counts = await Promise.all(info.map(async (y) => {
     const holidays = await holidaysForYear(db, y.year)
     return {
@@ -38,7 +38,7 @@ export async function meta(db: D1Database) {
       cutiBersama: holidays.filter((h) => h.kind === 'cuti_bersama').length,
     }
   }))
-  return { fetchedAt, zone: 'Asia/Jakarta', years: counts }
+  return { updatedAt, zone: 'Asia/Jakarta', years: counts }
 }
 
 export async function listHolidays(db: D1Database, year: number, month?: number, kind?: Kind) {
