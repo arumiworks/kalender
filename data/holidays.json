@@ -1,0 +1,279 @@
+{
+  "version": 1,
+  "fetchedAt": "2026-12-26T18:02:27Z",
+  "years": {
+    "2026": {
+      "year": 2026,
+      "source": "data-libur-nasional-indonesia",
+      "sourceUrl": "https://data-libur-nasional-indonesia.vercel.app/api/libur?year=2026",
+      "legal": "SKB 3 Menteri (Menag, Menaker, MenPAN-RB) Nomor 1497, 2, 5 Tahun 2025. Hari Libur Nasional dan Cuti Bersama Tahun 2026",
+      "legalUrl": "https://www.kemenkopmk.go.id/sites/default/files/pengumuman/2025-09/SKB%20Libur%20Nasional%20dan%20Cuti%20Bersama%20Tahun%202026.pdf",
+      "holidays": [
+        {
+          "date": "2026-01-01",
+          "name": "Tahun Baru 2026 Masehi",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2026-01-16",
+          "name": "Isra Mikraj Nabi Muhammad SAW",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2026-02-16",
+          "name": "Cuti Bersama Tahun Baru Imlek 2577 Kongzili",
+          "kind": "cuti_bersama"
+        },
+        {
+          "date": "2026-02-17",
+          "name": "Tahun Baru Imlek 2577 Kongzili",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2026-03-18",
+          "name": "Cuti Bersama Hari Suci Nyepi",
+          "kind": "cuti_bersama"
+        },
+        {
+          "date": "2026-03-19",
+          "name": "Hari Suci Nyepi (Tahun Baru Saka 1948)",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2026-03-20",
+          "name": "Cuti Bersama Hari Raya Idul Fitri 1447 H",
+          "kind": "cuti_bersama"
+        },
+        {
+          "date": "2026-03-21",
+          "name": "Hari Raya Idul Fitri 1447 H",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2026-03-22",
+          "name": "Hari Raya Idul Fitri 1447 H",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2026-03-23",
+          "name": "Cuti Bersama Hari Raya Idul Fitri 1447 H",
+          "kind": "cuti_bersama"
+        },
+        {
+          "date": "2026-03-24",
+          "name": "Cuti Bersama Hari Raya Idul Fitri 1447 H",
+          "kind": "cuti_bersama"
+        },
+        {
+          "date": "2026-04-03",
+          "name": "Wafat Yesus Kristus",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2026-04-05",
+          "name": "Hari Kebangkitan Yesus Kristus (Paskah)",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2026-05-01",
+          "name": "Hari Buruh Internasional",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2026-05-14",
+          "name": "Kenaikan Yesus Kristus",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2026-05-15",
+          "name": "Cuti Bersama Kenaikan Yesus Kristus",
+          "kind": "cuti_bersama"
+        },
+        {
+          "date": "2026-05-27",
+          "name": "Hari Raya Idul Adha 1447 H",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2026-05-28",
+          "name": "Cuti Bersama Hari Raya Idul Adha 1447 H",
+          "kind": "cuti_bersama"
+        },
+        {
+          "date": "2026-05-31",
+          "name": "Hari Raya Waisak 2570 BE",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2026-06-01",
+          "name": "Hari Lahir Pancasila",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2026-06-16",
+          "name": "Tahun Baru Islam 1448 H (1 Muharam)",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2026-08-17",
+          "name": "Hari Proklamasi Kemerdekaan RI",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2026-08-25",
+          "name": "Maulid Nabi Muhammad SAW",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2026-12-24",
+          "name": "Cuti Bersama Kelahiran Yesus Kristus",
+          "kind": "cuti_bersama"
+        },
+        {
+          "date": "2026-12-25",
+          "name": "Kelahiran Yesus Kristus",
+          "kind": "libur_nasional"
+        }
+      ]
+    },
+    "2027": {
+      "year": 2027,
+      "source": "rust.am",
+      "sourceUrl": "https://rust.am/data/libur-2027.json",
+      "legal": "SKB 3 Menteri Nomor 1205 Tahun 2026, Nomor 3 Tahun 2026, dan Nomor 2 Tahun 2026",
+      "legalUrl": "https://www.setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2027",
+      "holidays": [
+        {
+          "date": "2027-01-01",
+          "name": "Tahun Baru 2027 Masehi",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2027-01-05",
+          "name": "Isra Mikraj Nabi Muhammad SAW",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2027-02-05",
+          "name": "Tahun Baru Imlek 2578 Kongzili",
+          "kind": "cuti_bersama"
+        },
+        {
+          "date": "2027-02-06",
+          "name": "Tahun Baru Imlek 2578 Kongzili",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2027-03-08",
+          "name": "Hari Suci Nyepi (Tahun Baru Saka 1949)",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2027-03-09",
+          "name": "Idulfitri 1448 H",
+          "kind": "cuti_bersama"
+        },
+        {
+          "date": "2027-03-10",
+          "name": "Idulfitri 1448 H",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2027-03-11",
+          "name": "Idulfitri 1448 H",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2027-03-12",
+          "name": "Idulfitri 1448 H",
+          "kind": "cuti_bersama"
+        },
+        {
+          "date": "2027-03-15",
+          "name": "Idulfitri 1448 H",
+          "kind": "cuti_bersama"
+        },
+        {
+          "date": "2027-03-25",
+          "name": "Wafat Yesus Kristus",
+          "kind": "cuti_bersama"
+        },
+        {
+          "date": "2027-03-26",
+          "name": "Wafat Yesus Kristus",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2027-03-28",
+          "name": "Kebangkitan Yesus Kristus (Paskah)",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2027-05-01",
+          "name": "Hari Buruh Internasional",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2027-05-06",
+          "name": "Kenaikan Yesus Kristus",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2027-05-17",
+          "name": "Iduladha 1448 H",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2027-05-18",
+          "name": "Iduladha 1448 H",
+          "kind": "cuti_bersama"
+        },
+        {
+          "date": "2027-05-19",
+          "name": "Hari Raya Waisak 2571 BE",
+          "kind": "cuti_bersama"
+        },
+        {
+          "date": "2027-05-20",
+          "name": "Hari Raya Waisak 2571 BE",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2027-06-01",
+          "name": "Hari Lahir Pancasila",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2027-06-06",
+          "name": "1 Muharam Tahun Baru Islam 1449 H",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2027-08-15",
+          "name": "Maulid Nabi Muhammad SAW",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2027-08-17",
+          "name": "Proklamasi Kemerdekaan",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2027-12-24",
+          "name": "Kelahiran Yesus Kristus (Natal)",
+          "kind": "cuti_bersama"
+        },
+        {
+          "date": "2027-12-25",
+          "name": "Kelahiran Yesus Kristus (Natal)",
+          "kind": "libur_nasional"
+        },
+        {
+          "date": "2027-12-26",
+          "name": "Isra Mikraj Nabi Muhammad SAW",
+          "kind": "libur_nasional"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "repo": "https://github.com/bangisa/bot-absensi-pusaka",
+  "primaryBaseUrl": "https://api.kemendesa.link/libur-nasional/api",
+  "primaryHoliday": "https://api.kemendesa.link/libur-nasional/api/is-holiday",
+  "primaryCalendarLatest": "https://api.kemendesa.link/libur-nasional/api/holidays/latest",
+  "primaryCalendarYear": "https://api.kemendesa.link/libur-nasional/api/holidays/{year}.json",
+  "secondaryBaseUrl": "https://data-libur-nasional-indonesia.vercel.app/api",
+  "secondaryYear": "https://data-libur-nasional-indonesia.vercel.app/api/libur?year={year}",
+  "secondaryDate": "https://data-libur-nasional-indonesia.vercel.app/api/libur?date={date}",
+  "fallbackYear": "https://rust.am/data/libur-{year}.json",
+  "fallbackAll": "https://rust.am/data/libur.json"
+}

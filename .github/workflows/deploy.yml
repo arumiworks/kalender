@@ -1,0 +1,58 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      BACKBLAZE_ENDPOINT: ${{ secrets.BACKBLAZE_ENDPOINT }}
+      BACKBLAZE_BUCKETNAME: ${{ secrets.BACKBLAZE_BUCKETNAME }}
+      BACKBLAZE_KEYID: ${{ secrets.BACKBLAZE_KEYID }}
+      BACKBLAZE_APPLICATIONKEY: ${{ secrets.BACKBLAZE_APPLICATIONKEY }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check the deploy secrets
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Not deployed. Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, see docs/deployment.md."; exit 1
+          fi
+          if [ -z "$BACKBLAZE_ENDPOINT" ] || [ -z "$BACKBLAZE_BUCKETNAME" ] || [ -z "$BACKBLAZE_KEYID" ] || [ -z "$BACKBLAZE_APPLICATIONKEY" ]; then
+            echo "::error::Not deployed. Set BACKBLAZE_ENDPOINT, BACKBLAZE_BUCKETNAME, BACKBLAZE_KEYID and BACKBLAZE_APPLICATIONKEY, see docs/deployment.md."; exit 1
+          fi
+      - run: npm install --global "$(node -p "require('./package.json').packageManager")"
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build && pnpm sync
+      - run: node scripts/prepare-d1.ts && pnpm exec wrangler d1 migrations apply DB --remote
+      - run: pnpm exec wrangler d1 execute DB --remote --yes --file=.sync.sql
+      - name: Deploy the Worker and try it
+        run: |
+          set -o pipefail
+          pnpm exec wrangler deploy | tee deploy.txt
+          printf '%s' "$BACKBLAZE_ENDPOINT" | pnpm exec wrangler secret put BACKBLAZE_ENDPOINT
+          printf '%s' "$BACKBLAZE_BUCKETNAME" | pnpm exec wrangler secret put BACKBLAZE_BUCKETNAME
+          printf '%s' "$BACKBLAZE_KEYID" | pnpm exec wrangler secret put BACKBLAZE_KEYID
+          printf '%s' "$BACKBLAZE_APPLICATIONKEY" | pnpm exec wrangler secret put BACKBLAZE_APPLICATIONKEY
+          URL=$(grep -oE 'https://[^ ]+\.workers\.dev' deploy.txt | head -1)
+          curl -fsS --retry 5 --retry-all-errors "$URL/api/v1/meta" | head -c 300; echo
+          echo "::notice title=Live::${URL:-address not found}"

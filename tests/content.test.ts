@@ -1,0 +1,64 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import { dayOf, parseKemendesaCalendar, parseOverrides, parseRustYear, parseSecondaryYear, parseSnapshot } from '../shared/holiday.ts'
+import { isSunday } from '../shared/dates.ts'
+import { fetchYear } from '../scripts/fetch-year.ts'
+
+const snapshot = parseSnapshot(JSON.parse(readFileSync('data/holidays.json', 'utf8')))
+const overrides = parseOverrides(JSON.parse(readFileSync('data/holiday-overrides.json', 'utf8')))
+
+describe('snapshot', () => {
+  it('holds 2026 and 2027 with national holidays and joint leave', () => {
+    expect(Object.keys(snapshot.years).sort()).toEqual(['2026', '2027'])
+    expect(snapshot.years['2026']!.holidays.filter((h) => h.kind === 'libur_nasional')).toHaveLength(17)
+    expect(snapshot.years['2026']!.holidays.filter((h) => h.kind === 'cuti_bersama')).toHaveLength(8)
+    expect(snapshot.years['2027']!.holidays.filter((h) => h.kind === 'libur_nasional')).toHaveLength(18)
+  })
+  it('keeps the empty override file from the source repo', () => {
+    expect(overrides.dates).toEqual({})
+  })
+})
+
+describe('days', () => {
+  it('marks Sunday as a holiday even when no national holiday falls on it', () => {
+    expect(isSunday('2026-12-27')).toBe(true)
+    const day = dayOf('2026-12-27', snapshot.years['2026']!.holidays)
+    expect(day.isHoliday).toBe(true)
+    expect(day.marks).toEqual([{ kind: 'minggu', name: 'Hari Minggu' }])
+  })
+  it('keeps Christmas and the Sunday mark together', () => {
+    const day = dayOf('2026-12-25', snapshot.years['2026']!.holidays)
+    expect(day.marks.map((m) => m.kind)).toEqual(['libur_nasional'])
+    const sundayChristmas = dayOf('2026-03-22', snapshot.years['2026']!.holidays)
+    expect(sundayChristmas.marks.map((m) => m.kind)).toEqual(['libur_nasional', 'minggu'])
+  })
+  it('lets an override hide a provider holiday without hiding Sunday', () => {
+    const day = dayOf('2026-12-27', snapshot.years['2026']!.holidays, { isHoliday: false, name: null, isCutiBersama: false })
+    expect(day.marks.map((m) => m.kind)).toEqual(['minggu'])
+  })
+})
+
+describe('providers', () => {
+  it('reads the Kemendesa calendar shape', () => {
+    const year = parseKemendesaCalendar({ metadata: { year: 2026 }, data: [{ date: '2026-08-17', name: 'Hari Proklamasi Kemerdekaan RI', is_cuti_bersama: false }] }, 'https://api.kemendesa.link/libur-nasional/api/holidays/2026.json')
+    expect(year.holidays[0]).toEqual({ date: '2026-08-17', name: 'Hari Proklamasi Kemerdekaan RI', kind: 'libur_nasional' })
+  })
+  it('reads the secondary year shape', () => {
+    const year = parseSecondaryYear({ year: 2026, sumber: [{ name: 'SKB', title: '2026', url: 'https://example.test/skb.pdf' }], libur_nasional: [{ date: '2026-01-01', name: 'Tahun Baru' }], cuti_bersama: [{ date: '2026-12-24', name: 'Cuti Bersama' }] }, 'https://data-libur-nasional-indonesia.vercel.app/api/libur?year=2026')
+    expect(year.holidays).toHaveLength(2)
+  })
+  it('reads the fallback year shape', () => {
+    const year = parseRustYear({ tahun: 2027, dasar_hukum: 'SKB', sumber: ['https://example.test'], hari: [{ tanggal: '2027-01-01', jenis: 'libur_nasional', nama: 'Tahun Baru 2027 Masehi' }] }, 'https://rust.am/data/libur-2027.json')
+    expect(year.year).toBe(2027)
+  })
+  it('falls through to the next source when the first URL fails', async () => {
+    const year = await fetchYear(2026, async (url) => {
+      if (String(url).includes('kemendesa')) return new Response('gone', { status: 404, headers: { 'content-type': 'text/plain' } })
+      if (String(url).includes('data-libur-nasional-indonesia')) {
+        return new Response(JSON.stringify({ year: 2026, sumber: [{ name: 'SKB', title: '2026', url: 'https://example.test/skb.pdf' }], libur_nasional: [{ date: '2026-01-01', name: 'Tahun Baru' }], cuti_bersama: [] }), { headers: { 'content-type': 'application/json' } })
+      }
+      throw new Error('unexpected')
+    })
+    expect(year.source).toBe('data-libur-nasional-indonesia')
+  })
+})
