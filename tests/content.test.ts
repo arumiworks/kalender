@@ -4,6 +4,7 @@ import { dayOf, parseKemendesaCalendar, parseOverrides, parseRustYear, parseSeco
 import { isSunday } from '../shared/dates.ts'
 import { fetchYear } from '../scripts/fetch-year.ts'
 import { isOfficialUrl } from '../shared/sources.ts'
+import { accountEndpoint, b2FromEnv } from '../scripts/b2.ts'
 import { localHolidays, parseRegional, parseRegions } from '../shared/regions.ts'
 
 const snapshot = parseSnapshot(JSON.parse(readFileSync('data/holidays.json', 'utf8')))
@@ -87,5 +88,20 @@ describe('providers', () => {
       throw new Error('unexpected')
     })
     expect(year.source).toBe('data-libur-nasional-indonesia')
+  })
+})
+
+describe('backup', () => {
+  it('works without an endpoint and needs the other three', () => {
+    expect(b2FromEnv({ BACKBLAZE_BUCKETNAME: 'uji', BACKBLAZE_KEYID: 'a', BACKBLAZE_APPLICATIONKEY: 'b' })).toEqual({ bucket: 'uji', keyId: 'a', appKey: 'b' })
+    expect(b2FromEnv({ BACKBLAZE_ENDPOINT: 's3.us-west-004.backblazeb2.com', BACKBLAZE_KEYID: 'a', BACKBLAZE_APPLICATIONKEY: 'b' })).toBeNull()
+  })
+  it('asks Backblaze for the endpoint of the account', async () => {
+    const asked: { url: string; auth: string | null }[] = []
+    const reply = (body: unknown, status = 200) => (async (url: string, init?: RequestInit) => { asked.push({ url, auth: new Headers(init?.headers).get('Authorization') }); return Response.json(body, { status }) }) as unknown as typeof fetch
+    expect(await accountEndpoint('a', 'b', reply({ apiInfo: { storageApi: { s3ApiUrl: 'https://s3.us-west-004.backblazeb2.com' } } }))).toBe('https://s3.us-west-004.backblazeb2.com')
+    expect(asked).toEqual([{ url: 'https://api.backblazeb2.com/b2api/v4/b2_authorize_account', auth: 'Basic YTpi' }])
+    await expect(accountEndpoint('a', 'b', reply({}, 401))).rejects.toThrow('B2 answered 401')
+    await expect(accountEndpoint('a', 'b', reply({ apiInfo: { storageApi: { s3ApiUrl: 'https://example.com' } } }))).rejects.toThrow('did not return an S3 endpoint')
   })
 })

@@ -51,7 +51,7 @@ jobs:
           echo "::notice title=Live::${URL:-address not found}"
       - name: Copy the snapshot to B2
         run: |
-          for name in BACKBLAZE_ENDPOINT BACKBLAZE_BUCKETNAME BACKBLAZE_KEYID BACKBLAZE_APPLICATIONKEY; do
+          for name in BACKBLAZE_BUCKETNAME BACKBLAZE_KEYID BACKBLAZE_APPLICATIONKEY; do
             if [ -z "${!name}" ]; then echo "::warning::The site is live, but the B2 copy was skipped. $name is not set, see docs/deployment.md."; exit 0; fi
           done
           pnpm archive
