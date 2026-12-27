@@ -26,7 +26,7 @@ export const Footer = () => (
   <footer className="bg-muted">
     <div className="cds--css-grid py-10">
       <p className="type-body cds--css-grid-column cds--sm:col-span-4 cds--md:col-span-8 cds--lg:col-span-8 text-secondary">Kalender dibuat Arumi Works. Setiap hari Minggu dihitung hari libur.</p>
-      <div className="cds--css-grid-column cds--sm:col-span-4 cds--md:col-span-8 cds--lg:col-span-8 max-lg:mt-6"><nav aria-label="Lainnya" className="flex flex-wrap gap-x-6 lg:justify-end"><a className="cds--link py-1" href="/llms.txt">Panduan untuk program</a><a className="cds--link py-1" href="https://github.com/arumiworks/kalender">Kode sumber</a></nav></div>
+      <div className="cds--css-grid-column cds--sm:col-span-4 cds--md:col-span-8 cds--lg:col-span-8 max-lg:mt-6"><nav aria-label="Lainnya" className="flex flex-wrap gap-x-6 lg:justify-end"><a className="cds--link py-1" href="/llms.txt">Panduan untuk program</a></nav></div>
     </div>
   </footer>
 )
