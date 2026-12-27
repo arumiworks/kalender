@@ -81,6 +81,47 @@ describe('calendar api', () => {
   })
 })
 
+describe('school days', () => {
+  const year = async (code: string, week: number, name = '2026/2027') => (await get(`/api/v1/school-year?tahun_ajaran=${name}&wilayah=${code}&hari_sekolah=${week}`)).body
+  const counts = (body: { months: { effectiveDays: number }[] }) => body.months.map((m) => m.effectiveDays)
+  it('counts five and six school days', async () => {
+    const five = await year('33', 5), six = await year('33', 6)
+    expect(counts(five)).toEqual([15, 19, 22, 22, 21, 14, 19, 18, 15, 22, 16, 13, 0])
+    expect(counts(six)).toEqual([17, 24, 26, 27, 25, 17, 23, 21, 18, 26, 20, 16, 0])
+    expect(five.semesters.map((s: { effectiveDays: number }) => s.effectiveDays)).toEqual([113, 103])
+    expect([five.effectiveDays, six.effectiveDays]).toEqual([216, 260])
+    expect(five.months.at(-1).semester).toBe(2)
+    expect(counts(await year('33', 5, '2025/2026'))).toEqual([19, 18, 12, 21, 16, 13, 0])
+  })
+  it('takes the local day of Sukoharjo and the calendar of Demak', async () => {
+    expect((await year('33.11', 5)).effectiveDays).toBe(215)
+    expect((await year('33.12', 5)).effectiveDays).toBe(216)
+    expect((await year('33.21', 6)).sources).toHaveLength(2)
+    expect((await year('33.12', 6)).sources).toHaveLength(1)
+  })
+  it('gives the reason for a day off', async () => {
+    const on = async (date: string, week: number, code = '33') => (await get(`/api/v1/school-day?date=${date}&wilayah=${code}&hari_sekolah=${week}`)).body
+    expect((await on('2026-12-10', 5, '33.11')).reasons).toEqual(['Pemilihan Kepala Desa Serentak di Kabupaten Sukoharjo'])
+    expect((await on('2026-12-12', 5)).status).toBe('akhir_pekan')
+    expect((await on('2026-12-12', 6)).status).toBe('efektif')
+    expect((await on('2026-12-22', 6)).status).toBe('libur_sekolah')
+    expect((await on('2026-12-25', 6)).status).toBe('libur')
+    expect((await on('2027-02-10', 5)).isEstimate).toBe(true)
+    expect((await on('2026-07-13', 5)).activities).toEqual(['Masa pengenalan lingkungan sekolah'])
+  })
+  it('joins two school years in one month and stops where the data stops', async () => {
+    const july = (await get('/api/v1/school-month?year=2026&month=7&wilayah=33&hari_sekolah=5')).body
+    expect(july.calendars).toHaveLength(2)
+    expect(july.effectiveDays).toBe(15)
+    const last = (await get('/api/v1/school-month?year=2027&month=7&wilayah=33&hari_sekolah=5')).body
+    expect(last.days.at(-1).status).toBe('belum_ada')
+    expect((await get('/api/v1/school-month?year=2027&month=8&wilayah=33&hari_sekolah=5')).status).toBe(404)
+    expect((await get('/api/v1/school-year?tahun_ajaran=2026/2027&wilayah=51&hari_sekolah=5')).status).toBe(404)
+    expect((await get('/api/v1/school-year?tahun_ajaran=2026/2027&wilayah=33')).status).toBe(400)
+    expect((await get('/api/v1/school-calendars')).body.items).toHaveLength(2)
+  })
+})
+
 describe('agents', () => {
   it('serves llms.txt with absolute addresses', async () => { const r = await get('/llms.txt'); expect(r.body).toContain('https://kalender.test/mcp') })
   it('speaks MCP', async () => {
@@ -89,5 +130,7 @@ describe('agents', () => {
     expect(tools.map((t: { name: string }) => t.name)).toContain('get_day')
     const r = await rpc('tools/call', { name: 'get_day', arguments: { date: '2026-12-27' } })
     expect(JSON.parse(r.result.content[0].text).isSunday).toBe(true)
+    const school = await rpc('tools/call', { name: 'get_school_year', arguments: { tahun_ajaran: '2026/2027', wilayah: '33', hari_sekolah: 6 } })
+    expect(JSON.parse(school.result.content[0].text).effectiveDays).toBe(260)
   })
 })

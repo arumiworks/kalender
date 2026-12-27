@@ -19,4 +19,6 @@ tests/        Vitest: parsing (Node), API (workerd), web (jsdom)
 
 **Regions.** `data/regions.json` holds 38 provinces and 514 kabupaten or kota. Each province has a time zone. `data/regional.json` holds local days, and every regional decision on file. A decision that adds no day is stored with an empty list, so the site can show its source.
 
-**Routes.** `/`, `/tahun`, `/tahun/:year`, `/hari/:date`, `/panduan`.
+**School days.** `data/school.json` holds the official school calendar of a province: breaks and activities, some for only five or six school days. `shared/school.ts` joins them with the holidays of the region when a date is read, so a new SKB or local day changes the count by itself. See [SCHOOL.md](SCHOOL.md).
+
+**Routes.** `/`, `/tahun`, `/tahun/:year`, `/hari/:date`, `/sekolah`, `/panduan`.

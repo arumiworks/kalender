@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../web/app.tsx'
@@ -73,5 +73,21 @@ describe('pages', () => {
     cleanup()
     render(<MemoryRouter initialEntries={['/hari/2028-01-01']}><App /></MemoryRouter>)
     expect(await screen.findByText('Kalender untuk tanggal ini belum tersedia.')).toBeTruthy()
+  })
+  it('shows effective school days and asks again for six days', async () => {
+    const asked: string[] = []
+    vi.stubGlobal('fetch', async (input: string) => {
+      const url = String(input); asked.push(url)
+      if (url.includes('/school-calendars')) return Response.json({ items: [{ code: '33', name: 'Jawa Tengah', schoolYear: '2026/2027', from: '2026-07-13', until: '2027-07-11' }] })
+      if (url.includes('/school-year')) return Response.json({ schoolYear: '2026/2027', applies: 'Untuk SMA.', note: null, sources: [{ source: 'Pedoman', sourceUrl: 'https://pdk.jatengprov.go.id/' }], weekPolicy: { text: 'Sekolah memilih.', source: 'Perpres', sourceUrl: 'https://setkab.go.id/' }, effectiveDays: 19, semesters: [{ semester: 1, name: 'gasal', effectiveDays: url.endsWith('=6') ? 24 : 19 }], months: [{ id: '2026-08', year: 2026, month: 8, effectiveDays: 19 }], breaks: [{ from: '2026-12-21', until: '2027-01-01', name: 'Libur akhir semester gasal', isEstimate: false }] })
+      if (url.includes('/school-month')) return Response.json({ id: '2026-08', effectiveDays: 19, days: [{ date: '2026-08-17', weekday: 'Senin', status: 'libur', isEffective: false, isEstimate: false, reasons: ['Proklamasi Kemerdekaan'], activities: [] }] })
+      return answer(2026, 1)(input)
+    })
+    render(<MemoryRouter initialEntries={['/sekolah']}><App /></MemoryRouter>)
+    expect(await screen.findByText('Proklamasi Kemerdekaan')).toBeTruthy()
+    expect(screen.getByText('21 Desember 2026 sampai 1 Januari 2027')).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('Hari sekolah'), { target: { value: '6' } })
+    await waitFor(() => expect(asked.some((url) => url.includes('/school-year') && url.endsWith('hari_sekolah=6'))).toBe(true))
+    expect(await screen.findByText('24')).toBeTruthy()
   })
 })

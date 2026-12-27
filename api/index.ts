@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { isDate } from '../shared/dates.ts'
 import { KINDS } from '../shared/holiday.ts'
 import { llms, mcp } from './agent.ts'
+import { schoolCalendars, schoolMonth, schoolOn, schoolYear } from './school.ts'
 import { listHolidays, meta, oneDay, oneMonth, regions } from './calendar.ts'
 
 export type Env = {
@@ -21,6 +22,10 @@ const HolidayQuery = z.object({
   wilayah: blank(z.string().regex(/^\d{2}(\.\d{2})?$/)),
 })
 const MonthQuery = z.object({ year: z.coerce.number().int().min(2000).max(2100), month: z.coerce.number().int().min(1).max(12), wilayah: blank(z.string().regex(/^\d{2}(\.\d{2})?$/)) })
+const SchoolPlace = { wilayah: z.string().regex(/^\d{2}(\.\d{2})?$/), hari_sekolah: z.enum(['5', '6']).transform((v) => (v === '5' ? 5 as const : 6 as const)) }
+const SchoolYearQuery = z.object({ ...SchoolPlace, tahun_ajaran: z.string().regex(/^\d{4}[/-]\d{4}$/).transform((v) => v.replace('-', '/')) })
+const SchoolMonthQuery = z.object({ ...SchoolPlace, year: z.coerce.number().int().min(2000).max(2100), month: z.coerce.number().int().min(1).max(12) })
+const SchoolDayQuery = z.object({ ...SchoolPlace, date: z.string().refine(isDate) })
 const DayQuery = z.object({ date: z.string(), wilayah: blank(z.string().regex(/^\d{2}(\.\d{2})?$/)) })
 
 const app = new Hono<Env>()
@@ -47,6 +52,28 @@ app.get('/api/v1/month', async (c) => {
   if (!f.success) return c.json({ message: 'Pilihan ini tidak dikenali. Periksa tahun, bulan, dan daerah.' }, 400)
   const r = await oneMonth(c.env.DB, f.data.year, f.data.month, f.data.wilayah)
   return r ? c.json(r) : c.json(missing, 404)
+})
+
+const schoolHelp = 'Isi wilayah dengan kode daerah, dan hari_sekolah dengan 5 atau 6.'
+const noSchool = { message: 'Kalender pendidikan untuk daerah atau waktu ini belum tersedia.' }
+app.get('/api/v1/school-calendars', async (c) => c.json(await schoolCalendars(c.env.DB)))
+app.get('/api/v1/school-year', async (c) => {
+  const f = SchoolYearQuery.safeParse(c.req.query())
+  if (!f.success) return c.json({ message: `${schoolHelp} Tulis tahun_ajaran seperti 2026/2027.`, issues: f.error.issues.map((i) => i.path.join('.')) }, 400)
+  const r = await schoolYear(c.env.DB, f.data.tahun_ajaran, f.data.wilayah, f.data.hari_sekolah)
+  return r ? c.json(r) : c.json(noSchool, 404)
+})
+app.get('/api/v1/school-month', async (c) => {
+  const f = SchoolMonthQuery.safeParse(c.req.query())
+  if (!f.success) return c.json({ message: `${schoolHelp} Periksa juga tahun dan bulan.`, issues: f.error.issues.map((i) => i.path.join('.')) }, 400)
+  const r = await schoolMonth(c.env.DB, f.data.year, f.data.month, f.data.wilayah, f.data.hari_sekolah)
+  return r ? c.json(r) : c.json(noSchool, 404)
+})
+app.get('/api/v1/school-day', async (c) => {
+  const f = SchoolDayQuery.safeParse(c.req.query())
+  if (!f.success) return c.json({ message: `${schoolHelp} Tulis tanggal seperti 2026-12-27.`, issues: f.error.issues.map((i) => i.path.join('.')) }, 400)
+  const r = await schoolOn(c.env.DB, f.data.date, f.data.wilayah, f.data.hari_sekolah)
+  return r ? c.json(r) : c.json(noSchool, 404)
 })
 
 app.get('/llms.txt', async (c) => c.text(llms(new URL(c.req.url).origin, await meta(c.env.DB))))

@@ -6,6 +6,7 @@ import { fetchYear } from '../scripts/fetch-year.ts'
 import { isOfficialUrl } from '../shared/sources.ts'
 import { account, b2FromEnv, putSnapshot, refusal } from '../scripts/b2.ts'
 import { localHolidays, parseRegional, parseRegions } from '../shared/regions.ts'
+import { parseSchool } from '../shared/school.ts'
 
 const snapshot = parseSnapshot(JSON.parse(readFileSync('data/holidays.json', 'utf8')))
 const overrides = parseOverrides(JSON.parse(readFileSync('data/holiday-overrides.json', 'utf8')))
@@ -44,6 +45,22 @@ describe('snapshot', () => {
       expect(isOfficialUrl(year.sourceUrl)).toBe(true)
       expect(isOfficialUrl(year.legalUrl)).toBe(true)
     }
+  })
+})
+
+describe('school calendars', () => {
+  const regions = parseRegions(JSON.parse(readFileSync('data/regions.json', 'utf8')))
+  const raw = () => JSON.parse(readFileSync('data/school.json', 'utf8'))
+  it('holds two school years for Jawa Tengah', () => {
+    expect(parseSchool(raw(), regions).calendars.map((c) => `${c.code} ${c.schoolYear}`)).toEqual(['33 2025/2026', '33 2026/2027'])
+  })
+  it('refuses a source that is not official, a period outside the year, and an overlap', () => {
+    const source = raw(); source.calendars[0].sources[0].sourceUrl = 'https://example.com/kaldik.pdf'
+    expect(() => parseSchool(source, regions)).toThrow('official go.id page')
+    const period = raw(); period.calendars[1].periods[0].until = '2027-08-01'
+    expect(() => parseSchool(period, regions)).toThrow('is outside')
+    const overlap = raw(); overlap.calendars[0].until = '2026-07-13'
+    expect(() => parseSchool(overlap, regions)).toThrow('overlaps')
   })
 })
 

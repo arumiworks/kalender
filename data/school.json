@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-27T07:30:00Z",
+  "calendars": [
+    {
+      "code": "33",
+      "schoolYear": "2025/2026",
+      "from": "2026-01-01",
+      "until": "2026-07-12",
+      "applies": "Kalender ini berlaku untuk SMA, SMK, dan SLB. Kabupaten dan kota dapat memakainya sebagai rujukan untuk SD dan SMP.",
+      "note": "Data tahun ajaran ini mulai dari 1 Januari 2026.",
+      "sources": [
+        {
+          "code": "33",
+          "source": "Peraturan Kepala Dinas Pendidikan dan Kebudayaan Provinsi Jawa Tengah Nomor 400.3.1/07209 tentang Pedoman Penyusunan Kalender Pendidikan Tahun Ajaran 2025/2026",
+          "sourceUrl": "https://pdk.jatengprov.go.id/wp-content/uploads/2025/07/PEDOMAN-PENYUSUNAN-KALDIK-2025-2026-.pdf"
+        },
+        {
+          "code": "33",
+          "source": "Surat Edaran Kepala Dinas Pendidikan Provinsi Jawa Tengah Nomor S/400.3/21844/2026 tentang pembelajaran di bulan Ramadan 1447 H",
+          "sourceUrl": "https://pdk.jatengprov.go.id/wp-content/uploads/2026/02/SE-KADISDIK-JATENG-PBM-DI-BULAN-RAMADHAN-1447-H.pdf"
+        }
+      ],
+      "periods": [
+        { "kind": "libur", "from": "2026-01-01", "until": "2026-01-02", "name": "Libur akhir semester gasal", "week": 5 },
+        { "kind": "libur", "from": "2026-01-01", "until": "2026-01-03", "name": "Libur akhir semester gasal", "week": 6 },
+        { "kind": "kegiatan", "from": "2026-02-18", "until": "2026-02-21", "name": "Belajar mandiri di rumah dan masyarakat pada awal Ramadan" },
+        { "kind": "libur", "from": "2026-03-16", "until": "2026-03-20", "name": "Libur Idul Fitri" },
+        { "kind": "libur", "from": "2026-03-23", "until": "2026-03-28", "name": "Libur Idul Fitri" },
+        { "kind": "kegiatan", "from": "2026-06-19", "until": "2026-06-19", "name": "Pembagian rapor semester genap", "week": 5 },
+        { "kind": "kegiatan", "from": "2026-06-20", "until": "2026-06-20", "name": "Pembagian rapor semester genap", "week": 6 },
+        { "kind": "libur", "from": "2026-06-22", "until": "2026-07-10", "name": "Libur akhir tahun ajaran", "week": 5 },
+        { "kind": "libur", "from": "2026-06-22", "until": "2026-07-11", "name": "Libur akhir tahun ajaran", "week": 6 }
+      ]
+    },
+    {
+      "code": "33",
+      "schoolYear": "2026/2027",
+      "from": "2026-07-13",
+      "until": "2027-07-11",
+      "applies": "Kalender ini berlaku untuk SMA, SMK, dan SLB. Kabupaten dan kota dapat memakainya sebagai rujukan untuk SD dan SMP.",
+      "note": "Libur Ramadan dan Idul Fitri 2027 dapat berubah setelah pemerintah menetapkannya.",
+      "sources": [
+        {
+          "code": "33",
+          "source": "Peraturan Kepala Dinas Pendidikan Provinsi Jawa Tengah Nomor 400.3/23862/2026 tentang Pedoman Penyusunan Kalender Pendidikan Tahun Ajaran 2026/2027",
+          "sourceUrl": "https://pdk.jatengprov.go.id/wp-content/uploads/2026/06/KALDIK-PROV-JATENG-2026-2027.pdf"
+        },
+        {
+          "code": "33.21",
+          "source": "Pedoman Penyusunan Kalender Pendidikan Kabupaten Demak Nomor 400.3.1/5601 untuk PAUD, SD, dan SMP, dengan enam hari sekolah",
+          "sourceUrl": "https://dindikbud.demakkab.go.id/wp-content/uploads/2026/07/KALDIK-2026-2027-TK-SD-SMP-01-07-2026-Cetak.pdf"
+        }
+      ],
+      "periods": [
+        { "kind": "kegiatan", "from": "2026-07-13", "until": "2026-07-17", "name": "Masa pengenalan lingkungan sekolah" },
+        { "kind": "kegiatan", "from": "2026-12-18", "until": "2026-12-18", "name": "Pembagian rapor semester gasal", "week": 5 },
+        { "kind": "kegiatan", "from": "2026-12-19", "until": "2026-12-19", "name": "Pembagian rapor semester gasal", "week": 6 },
+        { "kind": "libur", "from": "2026-12-21", "until": "2027-01-01", "name": "Libur akhir semester gasal", "week": 5 },
+        { "kind": "libur", "from": "2026-12-21", "until": "2027-01-02", "name": "Libur akhir semester gasal", "week": 6 },
+        { "kind": "libur", "from": "2027-02-10", "until": "2027-02-10", "name": "Perkiraan libur awal Ramadan", "estimate": true },
+        { "kind": "libur", "from": "2027-03-09", "until": "2027-03-09", "name": "Libur sebelum Idul Fitri", "estimate": true },
+        { "kind": "libur", "from": "2027-03-12", "until": "2027-03-13", "name": "Libur sesudah Idul Fitri", "estimate": true },
+        { "kind": "kegiatan", "from": "2027-06-18", "until": "2027-06-18", "name": "Pembagian rapor semester genap", "week": 5 },
+        { "kind": "kegiatan", "from": "2027-06-19", "until": "2027-06-19", "name": "Pembagian rapor semester genap", "week": 6 },
+        { "kind": "libur", "from": "2027-06-21", "until": "2027-07-09", "name": "Libur akhir tahun ajaran", "week": 5 },
+        { "kind": "libur", "from": "2027-06-21", "until": "2027-07-10", "name": "Libur akhir tahun ajaran", "week": 6 }
+      ]
+    }
+  ]
+}
