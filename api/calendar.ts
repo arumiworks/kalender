@@ -21,10 +21,10 @@ async function regionOf(db: D1Database, code: string) {
 
 async function localFor(db: D1Database, code: string, year: number) {
   const codes = code.includes('.') ? [code.slice(0, 2), code] : [code]
-  const rows = (await db.prepare(`SELECT date, name, kind, code, source, source_url FROM regional_holiday WHERE year = ? AND code IN (${codes.map(() => '?').join(',')})`).bind(year, ...codes).all<{ date: string; name: string; kind: Holiday['kind']; code: string; source: string; source_url: string }>()).results
+  const rows = (await db.prepare(`SELECT date, name, kind, code, source, source_url FROM regional_holiday WHERE year = ? AND code IN (${codes.map(() => '?').join(',')}) ORDER BY code, date`).bind(year, ...codes).all<{ date: string; name: string; kind: Holiday['kind']; code: string; source: string; source_url: string }>()).results
   const byKey = new Map<string, Holiday>()
   for (const row of rows) byKey.set(`${row.date}:${row.kind}`, { date: row.date, name: row.name, kind: row.kind })
-  return { holidays: [...byKey.values()], sources: [...new Map(rows.map((row) => [row.code, { source: row.source, sourceUrl: row.source_url }])).values()] }
+  return { holidays: [...byKey.values()], sources: [...new Map(rows.map((row) => [`${row.code}:${row.source_url}`, { source: row.source, sourceUrl: row.source_url }])).values()] }
 }
 
 async function overrideOn(db: D1Database, date: string): Promise<Override | null> {

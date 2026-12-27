@@ -57,6 +57,15 @@ describe('calendar api', () => {
     expect(national.body.marks.some((m: { kind: string }) => m.kind === 'libur_daerah' || m.kind === 'libur_fakultatif')).toBe(false)
     expect((await get('/api/v1/month?year=2026&month=6&wilayah=99')).status).toBe(404)
   })
+  it('serves the Papua decision to its kabupaten and kota with the source', async () => {
+    const { body } = await get('/api/v1/month?year=2026&month=12&wilayah=91.71')
+    const on = (date: string) => body.days.find((d: { date: string }) => d.date === date)
+    expect(on('2026-12-21').isHoliday).toBe(true)
+    expect(on('2026-12-27').marks.map((m: { kind: string }) => m.kind)).toEqual(['libur_daerah', 'minggu'])
+    expect(body.zoneLabel).toBe('WIT')
+    expect(body.localSources).toHaveLength(1)
+    expect((await get('/api/v1/day?date=2026-12-21')).body.isHoliday).toBe(false)
+  })
 })
 
 describe('agents', () => {
