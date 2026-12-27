@@ -14,7 +14,7 @@ describe('pages', () => {
       if (url.includes('/api/v1/regions')) return Response.json({ provinces: [{ code: '51', name: 'Bali', zone: 'Asia/Makassar', zoneLabel: 'WITA', children: [{ code: '51.03', name: 'Kabupaten Badung', kind: 'kabupaten' }] }] })
       if (url.includes('/api/v1/month')) {
         return Response.json({
-          year: 2026, month: 12, id: '2026-12', source: 'SKB 3 Menteri', wilayah: null, zoneLabel: 'WIB', localSources: [],
+          year: 2026, month: 12, id: '2026-12', source: 'SKB 3 Menteri', wilayah: null, zoneLabel: 'WIB', localSources: [], localDays: 0,
           days: [
             { date: '2026-12-25', weekday: 'Jumat', isSunday: false, isHoliday: true, marks: [{ kind: 'libur_nasional', name: 'Kelahiran Yesus Kristus' }] },
             { date: '2026-12-27', weekday: 'Minggu', isSunday: true, isHoliday: true, marks: [{ kind: 'minggu', name: 'Hari Minggu' }] },
@@ -35,7 +35,7 @@ describe('pages', () => {
     const url = String(input)
     if (url.includes('/api/v1/meta')) return Response.json({ updatedAt: null, zone: 'Asia/Jakarta', years: [{ year: 2026 }, { year: 2027 }], provinces: 38, places: 514 })
     if (url.includes('/api/v1/regions')) return Response.json({ provinces: [] })
-    if (url.includes(`/api/v1/month?year=${year}&month=${month}`)) return Response.json({ year, month, id: '', source: 'SKB 3 Menteri', wilayah: null, zoneLabel: 'WIB', localSources: [], days: [{ date: `${year}-${String(month).padStart(2, '0')}-01`, weekday: 'Kamis', isSunday: false, isHoliday: false, marks: [] }] })
+    if (url.includes(`/api/v1/month?year=${year}&month=${month}`)) return Response.json({ year, month, id: '', source: 'SKB 3 Menteri', wilayah: null, zoneLabel: 'WIB', localSources: [], localDays: 0, days: [{ date: `${year}-${String(month).padStart(2, '0')}-01`, weekday: 'Kamis', isSunday: false, isHoliday: false, marks: [] }] })
     if (url.includes('/api/v1/day?date=2026-12-25')) return Response.json({ date: '2026-12-25', weekday: 'Jumat', isSunday: false, isHoliday: true, marks: [{ kind: 'libur_nasional', name: 'Kelahiran Yesus Kristus' }], wilayah: null, zoneLabel: 'WIB' })
     return Response.json({ message: 'Data ini tidak ditemukan.' }, { status: 404 })
   }
@@ -55,6 +55,16 @@ describe('pages', () => {
     render(<MemoryRouter initialEntries={['/?tahun=2028&bulan=1']}><App /></MemoryRouter>)
     expect(await screen.findByText('Kalender 2028 belum tersedia. Pilih tahun lain.')).toBeTruthy()
     expect(screen.queryByText('Coba lagi')).toBeNull()
+  })
+  it('says when a regional decision adds no day', async () => {
+    vi.stubGlobal('fetch', async (input: string) => {
+      const url = String(input)
+      if (!url.includes('/api/v1/month')) return answer(2026, 1)(input)
+      return Response.json({ year: 2026, month: 2, id: '2026-02', source: 'SKB 3 Menteri', wilayah: null, zoneLabel: 'WIB', localSources: [{ source: 'Edaran Gubernur', sourceUrl: 'https://jatengprov.go.id/' }], localDays: 0, days: [{ date: '2026-02-01', weekday: 'Minggu', isSunday: true, isHoliday: true, marks: [{ kind: 'minggu', name: 'Hari Minggu' }] }] })
+    })
+    render(<MemoryRouter initialEntries={['/?tahun=2026&bulan=2&wilayah=33.02']}><App /></MemoryRouter>)
+    expect(await screen.findByText('Sumber daerah di bawah tidak menambah hari libur. Kalender mengikuti libur nasional dan cuti bersama.')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Edaran Gubernur' })).toBeTruthy()
   })
   it('speaks about the chosen date, not about today', async () => {
     vi.stubGlobal('fetch', answer(2026, 1))

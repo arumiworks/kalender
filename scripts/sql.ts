@@ -4,11 +4,12 @@ import { flattenRegions, type Regional, type Regions } from '../shared/regions.t
 const q = (v: string | number | null) => (v === null ? 'NULL' : typeof v === 'number' ? String(v) : `'${v.replaceAll("'", "''")}'`)
 
 export function buildSql(snapshot: Snapshot, overrides: Overrides, regions: Regions, regional: Regional) {
-  const sql = ['DELETE FROM holiday;', 'DELETE FROM year_info;', 'DELETE FROM override;', 'DELETE FROM regional_holiday;', 'DELETE FROM region;', 'DELETE FROM meta;']
+  const sql = ['DELETE FROM holiday;', 'DELETE FROM year_info;', 'DELETE FROM override;', 'DELETE FROM regional_holiday;', 'DELETE FROM regional_source;', 'DELETE FROM region;', 'DELETE FROM meta;']
   for (const region of flattenRegions(regions)) {
     sql.push(`INSERT INTO region (code, parent, name, kind, zone) VALUES (${q(region.code)}, ${q(region.parent)}, ${q(region.name)}, ${q(region.kind)}, ${q(region.zone)});`)
   }
   for (const entry of regional.entries) {
+    sql.push(`INSERT INTO regional_source (code, year, source, source_url) VALUES (${q(entry.code)}, ${entry.year}, ${q(entry.source)}, ${q(entry.sourceUrl)});`)
     for (const holiday of entry.holidays) sql.push(`INSERT INTO regional_holiday (code, date, name, kind, year, source, source_url) VALUES (${q(entry.code)}, ${q(holiday.date)}, ${q(holiday.name)}, ${q(holiday.kind)}, ${entry.year}, ${q(entry.source)}, ${q(entry.sourceUrl)});`)
   }
   for (const year of Object.values(snapshot.years).sort((a, b) => a.year - b.year)) {

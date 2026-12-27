@@ -77,7 +77,7 @@ export default function Home() {
                 ))}
               </div>
               <h2 className="type-section mt-10">Libur bulan ini</h2>
-              {wilayah && data.data.localSources.length === 0 && <p className="type-body mt-4 text-secondary">Tahun ini belum ada libur daerah yang tercatat. Kalender mengikuti libur nasional.</p>}
+              {wilayah && data.data.localDays === 0 && <p className="type-body mt-4 text-secondary">{data.data.localSources.length ? 'Sumber daerah di bawah tidak menambah hari libur.' : 'Tahun ini belum ada libur daerah yang tercatat.'} Kalender mengikuti libur nasional dan cuti bersama.</p>}
               {data.data.localSources.map((s) => <p key={s.sourceUrl} className="type-body mt-4 text-secondary">Sumber daerah: <a className="cds--link" href={s.sourceUrl}>{s.source}</a></p>)}
               {holidays.length === 0 ? <p className="type-lead mt-4 text-secondary">Bulan ini tidak ada libur nasional, cuti bersama, atau libur daerah.</p>
                 : <ul className="mt-4 divide-y divide-line">{holidays.map((day) => {

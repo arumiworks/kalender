@@ -7,6 +7,8 @@ Read this before you search again, and add a row for each region you check. Date
 | Region | Year | Decision | Searched |
 |---|---|---|---|
 | 11 Aceh | 2026 | Governor circular 000.9.3/5231. Civil servants only: 29 May off, replaced by work on Saturday 6 June. | 27 Dec |
+| 33 Jawa Tengah | 2026, 2027 | Governor circulars B/800/336/2025 and B/800/1372/2026. National days only. Every kabupaten and kota shows them as a source. | 27 Dec |
+| 33.11 Kabupaten Sukoharjo | 2026 | Bupati circular 400/3860 of 2026: 10 December off for the village head election. The 2027 circular 800.1/74 of 2026 adds no day. | 27 Dec |
 | 34.03 Kabupaten Gunungkidul | 2026 | Bupati circular 70 of 2025. | first version |
 | 51 Bali | 2026, 2027 | Governor circulars. | first version |
 | 53.03 Kabupaten Timor Tengah Utara | 2026 | Bupati letter of 26 March, as reported by the kabupaten's own site. The letter itself was not found. | 27 Dec |
@@ -25,7 +27,15 @@ Read this before you search again, and add a row for each region you check. Date
 
 ## National days only
 
-The 2026 circular of these regions adds no local day: Banyumas, Kutai Kartanegara, Lombok Barat, Tana Toraja, Tanah Laut, Wonosobo. The page about the Bantul circular shows none either, but its PDF was not read.
+The 2026 circular of these regions adds no local day: Kutai Kartanegara, Lombok Barat, Tana Toraja, Tanah Laut. The page about the Bantul circular shows none either, but its PDF was not read.
+
+## Jawa Tengah, all 35 kabupaten and kota
+
+Searched on 27 Dec, for 2026 and 2027.
+
+- **Own circular stored, no local day:** Banyumas, Kebumen, Wonosobo, Grobogan, Rembang, Temanggung and Kendal for 2026. Rembang and Sukoharjo for 2027. The Rembang 2027 list leaves out the joint leave of 24 December. The site keeps the SKB.
+- **Own circular not found or not readable:** Cilacap, Purbalingga, Banjarnegara, Purworejo, Magelang, Boyolali, Klaten, Wonogiri, Karanganyar, Sragen, Blora (the page answers 404), Pati, Kudus, Jepara, Demak, Semarang, Batang, Pekalongan, Pemalang, Tegal, Brebes, and the kota Magelang, Surakarta, Salatiga, Semarang, Pekalongan and Tegal. They show the governor circular. No page found reports an extra day off there.
+- **Village head elections of 2026:** held in twelve kabupaten. Only Sukoharjo declared a day off. News pages say Purbalingga and Pemalang did not. Grobogan moved lessons online. No decision was found for Cilacap, Wonosobo, Semarang, Wonogiri, Magelang, Pekalongan, Jepara and Temanggung.
 
 ## Not a regional decision
 
@@ -34,4 +44,4 @@ The 2026 circular of these regions adds no local day: Banyumas, Kutai Kartanegar
 
 ## 2027
 
-Only Bali has a stored 2027 decision. No other 2027 decision with local days was found on 27 Dec.
+Only Bali has 2027 local days. The Jawa Tengah, Rembang and Sukoharjo circulars of 2027 are stored and add none. No other 2027 decision with local days was found on 27 Dec.
