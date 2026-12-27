@@ -1,3 +1,4 @@
+import { isDate } from './dates.ts'
 import type { LocalKind } from './holiday.ts'
 
 export type RegionKind = 'provinsi' | 'kabupaten' | 'kota'
@@ -54,7 +55,7 @@ export function parseRegional(raw: unknown, regions: Regions): Regional {
     if (!known.has(entry.code) || !Number.isInteger(entry.year)) throw new Error('Regional entry region is invalid')
     if (typeof entry.source !== 'string' || !entry.sourceUrl.startsWith('https://') || !new URL(entry.sourceUrl).hostname.endsWith('.go.id')) throw new Error('Regional source must be an official go.id page')
     const holidays = entry.holidays.map((holiday) => {
-      if (!holiday.date.startsWith(`${entry.year}-`) || (holiday.kind !== 'libur_daerah' && holiday.kind !== 'libur_fakultatif') || !holiday.name.trim()) throw new Error('Regional holiday is invalid')
+      if (!isDate(holiday.date) || !holiday.date.startsWith(`${entry.year}-`) || (holiday.kind !== 'libur_daerah' && holiday.kind !== 'libur_fakultatif') || !holiday.name.trim()) throw new Error('Regional holiday is invalid')
       const key = `${entry.code}:${holiday.date}:${holiday.kind}`
       if (seen.has(key)) throw new Error(`Duplicate regional holiday ${key}`)
       seen.add(key)
@@ -67,7 +68,7 @@ export function parseRegional(raw: unknown, regions: Regions): Regional {
 
 export function localHolidays(regional: Regional, code: string, year: number) {
   const codes = code.includes('.') ? [code.slice(0, 2), code] : [code]
-  const rows = regional.entries.filter((entry) => entry.year === year && codes.includes(entry.code))
+  const rows = regional.entries.filter((entry) => entry.year === year && codes.includes(entry.code)).sort((a, b) => a.code.localeCompare(b.code))
   const byKey = new Map<string, LocalHoliday>()
   for (const entry of rows) for (const holiday of entry.holidays) byKey.set(`${holiday.date}:${holiday.kind}`, holiday)
   return [...byKey.values()]

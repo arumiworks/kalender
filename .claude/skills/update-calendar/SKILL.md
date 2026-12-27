@@ -22,6 +22,10 @@ Every province and kabupaten or kota already has a calendar. It starts from the 
 
 1. Add a local day only from an official regional decision: a governor, bupati or wali kota circular, or a kemenag letter that the region adopts.
 2. Put it in `data/regional.json`. `code` is the Kemendagri code. A province entry is inherited by every kabupaten and kota in that province. `kind` is `libur_daerah` when the regional decision makes the day a holiday or dispensation for that region, or `libur_fakultatif` when the decision leaves it to each office.
+   - A joint leave day that only the region adds is `libur_daerah`, with "Cuti Bersama" in the name.
+   - When the decision covers civil servants only, say so in the name, for example "Libur Kamis Putih untuk ASN".
+   - Leave out the national days that the regional decision repeats.
 3. `sourceUrl` must be an official `https` page on a `go.id` host.
 4. Run `pnpm check:content`. Do not invent a hari jadi or a local holiday that the official page does not list. A kabupaten circular stays on that kabupaten. Do not copy it to the whole province unless a governor decision says so.
-
+5. Check that the weekday printed in the decision matches the date. Look for a later circular that changes it.
+6. Record the region in `docs/REGIONS.md`, also when it has no local day or its page cannot be opened.

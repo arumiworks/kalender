@@ -27,7 +27,16 @@ describe('snapshot', () => {
     expect(localHolidays(regional, '51.03', 2027).some((h) => h.date === '2027-01-13')).toBe(true)
     expect(localHolidays(regional, '34.03', 2026).some((h) => h.kind === 'libur_fakultatif')).toBe(true)
     expect(localHolidays(regional, '34.71', 2026)).toEqual([])
-    expect(localHolidays(regional, '11.01', 2026)).toEqual([])
+    expect(localHolidays(regional, '12.01', 2026)).toEqual([])
+    expect(localHolidays(regional, '11.01', 2026).map((h) => h.date)).toEqual(['2026-05-29'])
+    expect(localHolidays(regional, '91.71', 2026).filter((h) => h.kind === 'libur_fakultatif').map((h) => h.date)).toEqual(['2026-06-17', '2026-11-21'])
+    expect(localHolidays(regional, '94', 2026)).toHaveLength(10)
+    expect(localHolidays(regional, '91', 2027)).toEqual([])
+  })
+  it('refuses a local day that is not on the calendar', () => {
+    const regions = parseRegions(JSON.parse(readFileSync('data/regions.json', 'utf8')))
+    const entry = { code: '91', year: 2026, source: 'Uji', sourceUrl: 'https://papua.go.id/', holidays: [{ date: '2026-02-30', name: 'Uji', kind: 'libur_daerah' }] }
+    expect(() => parseRegional({ version: 1, updatedAt: '', entries: [entry] }, regions)).toThrow('Regional holiday is invalid')
   })
   it('cites an official page for every stored year', () => {
     for (const year of Object.values(snapshot.years)) {
