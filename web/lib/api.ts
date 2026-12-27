@@ -4,7 +4,7 @@ import type { Day, Kind } from '../../shared/holiday.ts'
 export type Meta = { updatedAt: string | null; zone: string; years: { year: number; source: string; sourceUrl: string; legal: string; legalUrl: string; liburNasional: number; cutiBersama: number }[]; provinces: number; places: number }
 export type RegionList = { provinces: { code: string; name: string; zone: string; zoneLabel: string; children: { code: string; name: string; kind: string }[] }[] }
 export type Place = { code: string; name: string; kind: string; zone: string; parent: string | null }
-export type Month = { year: number; month: number; id: string; source: string; wilayah: Place | null; zoneLabel: string; localSources: { source: string; sourceUrl: string }[]; days: Day[] }
+export type Month = { year: number; month: number; id: string; source: string; wilayah: Place | null; zoneLabel: string; localSources: { source: string; sourceUrl: string }[]; localDays: number; days: Day[] }
 export type HolidayList = { year: number; month: number | null; kind: Kind | null; total: number; items: { date: string; name: string; kind: Kind; label: string; weekday: string }[] }
 
 export class ApiError extends Error { constructor(public status: number, message: string) { super(message) } }

@@ -9,6 +9,7 @@ What the owner asked for and decided. Dates are in 2026.
 - 27 Dec: store a JSON snapshot on Backblaze B2 as an offsite copy of our own data.
 - 27 Dec: the site must not depend on an outside holiday API. The repo holds its own copy. An agent updates that copy from an official SKB, using the skill `update-calendar`.
 - 27 Dec: every province and kabupaten or kota has a calendar derived from the national one, adjusted to the region. The region list follows Kepmendagri. A local day is stored only from an official regional decision. A kabupaten or kota inherits the province days.
+- 27 Dec: fill the calendar down to every kabupaten and kota, Jawa Tengah first. Other provinces wait until the owner asks.
 - 27 Dec: visitor pages show nothing about the source repo, no link and no name.
 - 27 Dec: visitor screens follow `deslop-ui`, and visitor text follows `bahasa-indonesia-plain`. `DESIGN.md` wins when a design rule conflicts.
 

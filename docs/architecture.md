@@ -17,6 +17,6 @@ tests/        Vitest: parsing (Node), API (workerd), web (jsdom)
 
 **Days.** National holidays and joint leave come from our copy. A region adds the local days of its province, and of the kabupaten or kota when one is chosen. Sunday is added when the date is read. An override can replace the stored marks for one date. Sunday still counts.
 
-**Regions.** `data/regions.json` holds 38 provinces and 514 kabupaten or kota. Each province has a time zone. `data/regional.json` holds local days.
+**Regions.** `data/regions.json` holds 38 provinces and 514 kabupaten or kota. Each province has a time zone. `data/regional.json` holds local days, and every regional decision on file. A decision that adds no day is stored with an empty list, so the site can show its source.
 
 **Routes.** `/`, `/tahun`, `/tahun/:year`, `/hari/:date`, `/panduan`.

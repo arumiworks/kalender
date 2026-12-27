@@ -21,10 +21,12 @@ async function regionOf(db: D1Database, code: string) {
 
 async function localFor(db: D1Database, code: string, year: number) {
   const codes = code.includes('.') ? [code.slice(0, 2), code] : [code]
-  const rows = (await db.prepare(`SELECT date, name, kind, code, source, source_url FROM regional_holiday WHERE year = ? AND code IN (${codes.map(() => '?').join(',')}) ORDER BY code, date`).bind(year, ...codes).all<{ date: string; name: string; kind: Holiday['kind']; code: string; source: string; source_url: string }>()).results
+  const marks = codes.map(() => '?').join(',')
+  const rows = (await db.prepare(`SELECT date, name, kind FROM regional_holiday WHERE year = ? AND code IN (${marks}) ORDER BY code, date`).bind(year, ...codes).all<HolidayRow>()).results
+  const sources = (await db.prepare(`SELECT source, source_url FROM regional_source WHERE year = ? AND code IN (${marks}) ORDER BY code, source`).bind(year, ...codes).all<{ source: string; source_url: string }>()).results
   const byKey = new Map<string, Holiday>()
   for (const row of rows) byKey.set(`${row.date}:${row.kind}`, { date: row.date, name: row.name, kind: row.kind })
-  return { holidays: [...byKey.values()], sources: [...new Map(rows.map((row) => [`${row.code}:${row.source_url}`, { source: row.source, sourceUrl: row.source_url }])).values()] }
+  return { holidays: [...byKey.values()], sources: sources.map((row) => ({ source: row.source, sourceUrl: row.source_url })) }
 }
 
 async function overrideOn(db: D1Database, date: string): Promise<Override | null> {
@@ -110,5 +112,5 @@ export async function oneMonth(db: D1Database, year: number, month: number, code
   const holidays = [...await holidaysForYear(db, year), ...local.holidays]
   const overrides = await overridesForYear(db, year)
   const days = monthDates(year, month).map((date) => dayOf(date, holidays, overrides[date] ?? null))
-  return { year, month, id: padMonth(year, month), source: known.source, wilayah: placed.region, zoneLabel: zoneLabel(placed.region?.zone ?? 'Asia/Jakarta'), localSources: local.sources, days }
+  return { year, month, id: padMonth(year, month), source: known.source, wilayah: placed.region, zoneLabel: zoneLabel(placed.region?.zone ?? 'Asia/Jakarta'), localSources: local.sources, localDays: local.holidays.length, days }
 }

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-27T04:20:00Z",
+  "updatedAt": "2026-12-27T07:00:00Z",
   "entries": [
     {
       "code": "11",
@@ -10,6 +10,92 @@
       "holidays": [
         { "date": "2026-05-29", "name": "Libur setelah Idul Adha 1447 H untuk ASN", "kind": "libur_daerah" }
       ]
+    },
+    {
+      "code": "33",
+      "year": 2026,
+      "source": "Surat Edaran Gubernur Jawa Tengah Nomor B/800/336/2025 tentang Hari Libur dan Cuti Bersama Tahun 2026",
+      "sourceUrl": "https://humas.jatengprov.go.id/dokumen_ppid/1771378901328-Surat%20Edaran%20Hari%20Libur%20dan%20Cuti%20Bersama%20Tahun%202026.pdf",
+      "holidays": []
+    },
+    {
+      "code": "33",
+      "year": 2027,
+      "source": "Surat Edaran Gubernur Jawa Tengah Nomor B/800/1372/2026 tentang Hari Libur dan Cuti Bersama Tahun 2027",
+      "sourceUrl": "https://humas.jatengprov.go.id/dokumen_ppid/1790743013463-1790642739_2425.pdf",
+      "holidays": []
+    },
+    {
+      "code": "33.02",
+      "year": 2026,
+      "source": "Surat Edaran Kabupaten Banyumas Nomor 800.1.11/9/2025",
+      "sourceUrl": "https://jdih.banyumaskab.go.id/downloadprodukhukum/4596",
+      "holidays": []
+    },
+    {
+      "code": "33.05",
+      "year": 2026,
+      "source": "Surat Edaran Bupati Kebumen Nomor 400.10.1/4791 Tahun 2025 untuk perangkat desa",
+      "sourceUrl": "https://pengaringan.kec-pejagoan.kebumenkab.go.id/index.php/web/artikel/4/202",
+      "holidays": []
+    },
+    {
+      "code": "33.07",
+      "year": 2026,
+      "source": "Surat Edaran Kabupaten Wonosobo tentang libur dan cuti bersama 2026",
+      "sourceUrl": "https://jdih.wonosobokab.go.id/assets/uploads/Produk-Hukum/20251104084844SE%20libur%20dan%20cuti%20bersama%2026.pdf",
+      "holidays": []
+    },
+    {
+      "code": "33.11",
+      "year": 2026,
+      "source": "Surat Edaran Bupati Sukoharjo Nomor 400/3860 Tahun 2026 tentang Penetapan Hari Pemungutan Suara sebagai Hari Libur",
+      "sourceUrl": "https://jdih.sukoharjokab.go.id/produk-hukum/14673",
+      "holidays": [
+        { "date": "2026-12-10", "name": "Pemilihan Kepala Desa Serentak di Kabupaten Sukoharjo", "kind": "libur_daerah" }
+      ]
+    },
+    {
+      "code": "33.11",
+      "year": 2027,
+      "source": "Surat Edaran Sekretaris Daerah Sukoharjo Nomor 800.1/74 Tahun 2026",
+      "sourceUrl": "https://jdih.sukoharjokab.go.id/produk-hukum/14766",
+      "holidays": []
+    },
+    {
+      "code": "33.15",
+      "year": 2026,
+      "source": "Surat Edaran Kabupaten Grobogan Nomor 800/66/SETDA Tahun 2025",
+      "sourceUrl": "https://grobogan.go.id/pengumuman/libur-nasional-dan-cuti-bersama-tahun-2026",
+      "holidays": []
+    },
+    {
+      "code": "33.17",
+      "year": 2026,
+      "source": "Surat Edaran Sekretaris Daerah Rembang Nomor 000.8.3/5580/2025",
+      "sourceUrl": "https://jdih.rembangkab.go.id/inventarisasi-hukum/detail/suratedaransekretaris_000-8-3-5580-2025_th_2025_1",
+      "holidays": []
+    },
+    {
+      "code": "33.17",
+      "year": 2027,
+      "source": "Surat Edaran Sekretaris Daerah Rembang Nomor 000/453/2026",
+      "sourceUrl": "https://jdih.rembangkab.go.id/inventarisasi-hukum/detail/suratedaransekretaris_000-453-2026_th_2026_1",
+      "holidays": []
+    },
+    {
+      "code": "33.23",
+      "year": 2026,
+      "source": "Surat Edaran Bupati Temanggung Nomor 850/29 Tahun 2026",
+      "sourceUrl": "https://jdih.temanggungkab.go.id/Frontend/view_dokumen_lainnya/53",
+      "holidays": []
+    },
+    {
+      "code": "33.24",
+      "year": 2026,
+      "source": "Surat Edaran Bupati Kendal Nomor 800.1.6.2/809/BKPP",
+      "sourceUrl": "https://tlogopayung.kendalkab.go.id/kegiatandetail/Rm56QzhjbUw4U2JqT3BMeSs3ekM4dz09/hari-libur-dan-cuti-bersama-tahun-2026.html",
+      "holidays": []
     },
     {
       "code": "34.03",

@@ -66,6 +66,19 @@ describe('calendar api', () => {
     expect(body.localSources).toHaveLength(1)
     expect((await get('/api/v1/day?date=2026-12-21')).body.isHoliday).toBe(false)
   })
+  it('gives Sukoharjo its own day and every Jawa Tengah region a source', async () => {
+    const on = async (code: string) => (await get(`/api/v1/day?date=2026-12-10&wilayah=${code}`)).body
+    expect((await on('33.11')).marks.map((m: { kind: string }) => m.kind)).toEqual(['libur_daerah'])
+    expect((await on('33.12')).isHoliday).toBe(false)
+    expect((await on('33')).isHoliday).toBe(false)
+    const own = (await get('/api/v1/month?year=2026&month=12&wilayah=33.11')).body
+    expect(own.localSources).toHaveLength(2)
+    expect(own.localDays).toBe(1)
+    const { body: list } = await get('/api/v1/regions')
+    const children = list.provinces.find((p: { code: string }) => p.code === '33').children
+    expect(children).toHaveLength(35)
+    for (const year of [2026, 2027]) for (const child of children) expect((await get(`/api/v1/month?year=${year}&month=1&wilayah=${child.code}`)).body.localSources.length).toBeGreaterThan(0)
+  })
 })
 
 describe('agents', () => {

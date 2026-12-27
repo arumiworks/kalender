@@ -16,6 +16,10 @@
 - The 2026 and 2027 national days and joint leave were compared again with the setneg.go.id pages. All dates match.
 - A region with two decisions in one year now lists both sources.
 
+## 27 Dec 2026: Jawa Tengah
+
+- All 35 kabupaten and kota were searched. Sukoharjo has one local day in 2026. The governor circulars and ten circulars of eight kabupaten are stored as sources, even where they add no day.
+
 ## Known limits
 
 - 2028 is not stored yet. Add it when the official SKB is published.
