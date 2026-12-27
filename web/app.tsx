@@ -7,6 +7,7 @@ import Home from './pages/home.tsx'
 
 const Year = lazy(() => import('./pages/year.tsx'))
 const Day = lazy(() => import('./pages/day.tsx'))
+const School = lazy(() => import('./pages/school.tsx'))
 const Guide = lazy(() => import('./pages/guide.tsx'))
 
 class Guard extends Component<{ children: ReactNode; at: string }, { broken: boolean }> {
@@ -27,6 +28,7 @@ export function App() {
           <Route path="/tahun" element={<Year />} />
           <Route path="/tahun/:year" element={<Year />} />
           <Route path="/hari/:date" element={<Day />} />
+          <Route path="/sekolah" element={<School />} />
           <Route path="/panduan" element={<Guide />} />
           <Route path="*" element={<Notice title="Halaman ini tidak ditemukan" body="Periksa alamatnya, atau buka kalender." action={{ label: 'Buka kalender', to: '/' }} />} />
         </Routes></Suspense></Guard>

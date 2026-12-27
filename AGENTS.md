@@ -9,7 +9,7 @@ Kalender is a public Indonesian holiday calendar. The site serves the copy in `d
 3. The skill for an update: `.claude/skills/update-calendar/SKILL.md`.
 4. Before any change to a screen: `DESIGN.md`, then `.claude/skills/deslop-ui/SKILL.md`. `DESIGN.md` wins when they conflict.
 5. Before any Indonesian text a visitor reads: `.claude/skills/bahasa-indonesia-plain/SKILL.md`.
-6. `docs/architecture.md`, `docs/api.md`, `docs/deployment.md`. Before a search for local days: `docs/REGIONS.md`.
+6. `docs/architecture.md`, `docs/api.md`, `docs/deployment.md`. Before a search for local days: `docs/REGIONS.md`. Before a change to school days: `docs/SCHOOL.md`.
 
 ## Rules
 

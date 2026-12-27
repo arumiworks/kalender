@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs'
 import { parseOverrides, parseSnapshot } from '../shared/holiday.ts'
 import { parseRegional, parseRegions } from '../shared/regions.ts'
+import { parseSchool } from '../shared/school.ts'
 import { isOfficialUrl, SOURCES } from '../shared/sources.ts'
 
 const snapshot = parseSnapshot(JSON.parse(readFileSync('data/holidays.json', 'utf8')))
 parseOverrides(JSON.parse(readFileSync('data/holiday-overrides.json', 'utf8')))
 const regions = parseRegions(JSON.parse(readFileSync('data/regions.json', 'utf8')))
 parseRegional(JSON.parse(readFileSync('data/regional.json', 'utf8')), regions)
+parseSchool(JSON.parse(readFileSync('data/school.json', 'utf8')), regions)
 const sources = JSON.parse(readFileSync('content/sources.json', 'utf8')) as typeof SOURCES & Record<string, string>
 if (sources.primaryBaseUrl !== SOURCES.primaryBaseUrl || sources.secondaryBaseUrl !== SOURCES.secondaryBaseUrl) throw new Error('Research URLs drifted from shared/sources.ts')
 for (const year of Object.values(snapshot.years)) {

@@ -10,16 +10,16 @@ async function years(db: D1Database) {
   return (await db.prepare('SELECT year, source, source_url, legal, legal_url FROM year_info ORDER BY year').all<YearRow>()).results
 }
 
-async function holidaysForYear(db: D1Database, year: number) {
+export async function holidaysForYear(db: D1Database, year: number) {
   return (await db.prepare('SELECT date, name, kind FROM holiday WHERE year = ? ORDER BY date, kind').bind(year).all<HolidayRow>()).results
 }
 
-type RegionRow = { code: string; parent: string | null; name: string; kind: string; zone: string }
-async function regionOf(db: D1Database, code: string) {
+export type RegionRow = { code: string; parent: string | null; name: string; kind: string; zone: string }
+export async function regionOf(db: D1Database, code: string) {
   return db.prepare('SELECT code, parent, name, kind, zone FROM region WHERE code = ?').bind(code).first<RegionRow>()
 }
 
-async function localFor(db: D1Database, code: string, year: number) {
+export async function localFor(db: D1Database, code: string, year: number) {
   const codes = code.includes('.') ? [code.slice(0, 2), code] : [code]
   const marks = codes.map(() => '?').join(',')
   const rows = (await db.prepare(`SELECT date, name, kind FROM regional_holiday WHERE year = ? AND code IN (${marks}) ORDER BY code, date`).bind(year, ...codes).all<HolidayRow>()).results
@@ -34,7 +34,7 @@ async function overrideOn(db: D1Database, date: string): Promise<Override | null
   return row ? { isHoliday: Boolean(row.is_holiday), name: row.name, isCutiBersama: Boolean(row.is_cuti_bersama) } : null
 }
 
-async function overridesForYear(db: D1Database, year: number) {
+export async function overridesForYear(db: D1Database, year: number) {
   const rows = (await db.prepare('SELECT date, is_holiday, name, is_cuti_bersama FROM override WHERE date LIKE ?').bind(`${year}-%`).all<OverrideRow>()).results
   return Object.fromEntries(rows.map((r) => [r.date, { isHoliday: Boolean(r.is_holiday), name: r.name, isCutiBersama: Boolean(r.is_cuti_bersama) }]))
 }

@@ -20,8 +20,13 @@
 
 - All 35 kabupaten and kota were searched. Sukoharjo has one local day in 2026. The governor circulars and ten circulars of eight kabupaten are stored as sources, even where they add no day.
 
+## 27 Dec 2026: school days
+
+- Effective school days for five and six school days in Jawa Tengah, on `/sekolah`, in the API and in MCP. Choices and sources are in `docs/SCHOOL.md`.
+
 ## Known limits
 
+- Only Jawa Tengah has a school calendar. The one for 2027/2028 is not published yet.
 - 2028 is not stored yet. Add it when the official SKB is published.
 - Most regions do not yet have a stored local decision. Their calendar is the national one, in the local time zone. Papua Barat, Papua Selatan and Papua Barat Daya are known to have local days that are not stored, see `docs/REGIONS.md`.
 - The calendar does not show a Saturday that replaces a day off, such as 6 June 2026 for civil servants in Aceh.

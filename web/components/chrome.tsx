@@ -1,11 +1,11 @@
 import { Header as Shell, HeaderContainer, HeaderMenuButton, HeaderMenuItem, HeaderName, HeaderNavigation, HeaderSideNavItems, SideNav, SideNavItems, SkipToContent } from '@carbon/react'
 import { Link, useLocation } from 'react-router'
 
-const LINKS = [['/', 'Bulan'], ['/tahun', 'Tahun'], ['/panduan', 'API']] as const
+const LINKS = [['/', 'Bulan'], ['/tahun', 'Tahun'], ['/sekolah', 'Sekolah'], ['/panduan', 'API']] as const
 export function Header() {
   const { pathname, search } = useLocation()
   const wilayah = new URLSearchParams(search).get('wilayah')
-  const href = (to: string) => (wilayah && (to === '/' || to === '/tahun') ? `${to}?wilayah=${wilayah}` : to)
+  const href = (to: string) => (wilayah && to !== '/panduan' ? `${to}?wilayah=${wilayah}` : to)
   const here = (to: string) => (to === '/' ? pathname === '/' || pathname.startsWith('/hari/') : pathname.startsWith(to))
   return (
     <HeaderContainer render={({ isSideNavExpanded, onClickSideNavExpand }) => {
