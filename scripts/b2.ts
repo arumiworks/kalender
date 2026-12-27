@@ -1,12 +1,23 @@
 /** Store and read the holiday snapshot on Backblaze B2. */
 import { AwsClient } from 'aws4fetch'
 
+const ACCOUNT = 'https://api.backblazeb2.com/b2api/v4/b2_authorize_account'
+
 export type B2Config = { endpoint: string; bucket: string; keyId: string; appKey: string }
 
-export function b2FromEnv(env: Record<string, string | undefined>): B2Config | null {
+export function b2FromEnv(env: Record<string, string | undefined>): (Omit<B2Config, 'endpoint'> & { endpoint?: string }) | null {
   const endpoint = env.BACKBLAZE_ENDPOINT, bucket = env.BACKBLAZE_BUCKETNAME, keyId = env.BACKBLAZE_KEYID, appKey = env.BACKBLAZE_APPLICATIONKEY
-  if (!endpoint || !bucket || !keyId || !appKey) return null
-  return { endpoint, bucket, keyId, appKey }
+  if (!bucket || !keyId || !appKey) return null
+  return { bucket, keyId, appKey, ...(endpoint ? { endpoint } : {}) }
+}
+
+/** The S3 address belongs to the account, so Backblaze can tell it from the key. */
+export async function accountEndpoint(keyId: string, appKey: string, send: typeof fetch = fetch) {
+  const r = await send(ACCOUNT, { headers: { Authorization: `Basic ${btoa(`${keyId.trim()}:${appKey.trim()}`)}` } })
+  if (!r.ok) throw new Error(`B2 answered ${r.status} when asked for the account endpoint`)
+  const url = ((await r.json()) as { apiInfo?: { storageApi?: { s3ApiUrl?: string } } }).apiInfo?.storageApi?.s3ApiUrl
+  if (!url || !/^https:\/\/s3\.[a-z0-9-]+\.backblazeb2\.com\/?$/.test(url)) throw new Error('B2 did not return an S3 endpoint for this account')
+  return url
 }
 
 export function b2Host(endpoint: string) {
