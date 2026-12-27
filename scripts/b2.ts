@@ -11,13 +11,24 @@ export function b2FromEnv(env: Record<string, string | undefined>): (Omit<B2Conf
   return { bucket, keyId, appKey, ...(endpoint ? { endpoint } : {}) }
 }
 
-/** The S3 address belongs to the account, so Backblaze can tell it from the key. */
-export async function accountEndpoint(keyId: string, appKey: string, send: typeof fetch = fetch) {
+type Allowed = { buckets?: { name: string | null }[] | null; capabilities?: string[]; namePrefix?: string | null }
+
+/** Why this key cannot store the file, or null. It never names the bucket or the key, because the log is public. */
+export function refusal(allowed: Allowed, bucket: string, file: string) {
+  if (allowed.capabilities && !allowed.capabilities.includes('writeFiles')) return 'The B2 key is read-only. Make a key with Read and Write access.'
+  if (allowed.buckets?.length && !allowed.buckets.some((b) => b.name === bucket.trim())) return 'The B2 key belongs to another bucket than BACKBLAZE_BUCKETNAME.'
+  if (allowed.namePrefix && !file.startsWith(allowed.namePrefix)) return `The B2 key only covers names that start with a prefix, and ${file} does not.`
+  return null
+}
+
+/** The S3 address belongs to the account, so Backblaze can tell it from the key, together with what the key may do. */
+export async function account(keyId: string, appKey: string, send: typeof fetch = fetch) {
   const r = await send(ACCOUNT, { headers: { Authorization: `Basic ${btoa(`${keyId.trim()}:${appKey.trim()}`)}` } })
   if (!r.ok) throw new Error(`B2 answered ${r.status} when asked for the account endpoint`)
-  const url = ((await r.json()) as { apiInfo?: { storageApi?: { s3ApiUrl?: string } } }).apiInfo?.storageApi?.s3ApiUrl
+  const storage = ((await r.json()) as { apiInfo?: { storageApi?: { s3ApiUrl?: string; allowed?: Allowed } } }).apiInfo?.storageApi
+  const url = storage?.s3ApiUrl
   if (!url || !/^https:\/\/s3\.[a-z0-9-]+\.backblazeb2\.com\/?$/.test(url)) throw new Error('B2 did not return an S3 endpoint for this account')
-  return url
+  return { endpoint: url, allowed: storage.allowed ?? {} }
 }
 
 export function b2Host(endpoint: string) {
@@ -34,7 +45,11 @@ export async function putSnapshot(k: B2Config, key: string, body: string, send: 
   const { host, aws } = client(k)
   const url = `https://${host}/${k.bucket.trim()}/${key}`
   const r = await send(await aws.sign(url, { method: 'PUT', body, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' } }))
-  if (!r.ok) throw new Error(`B2 answered ${r.status} for PUT ${key}`)
+  if (!r.ok) {
+    const text = await r.text()
+    const part = (tag: string) => text.match(new RegExp(`<${tag}>([^<]{1,200})<`))?.[1] ?? ''
+    throw new Error(`B2 answered ${r.status} for PUT ${key} ${part('Code')} ${part('Message')}`.trimEnd())
+  }
 }
 
 export async function getSnapshot(k: B2Config, key: string, send: typeof fetch = fetch) {
