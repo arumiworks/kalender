@@ -1,6 +1,6 @@
 import { Button, Column, Grid, Select, SelectItem } from '@carbon/react'
 import { Link, useSearchParams } from 'react-router'
-import { MONTHS, WEEKDAYS, todayIn } from '../../shared/dates.ts'
+import { MONTHS, WEEKDAYS, shiftMonth, todayIn } from '../../shared/dates.ts'
 import { kindLabel, kindShort } from '../../shared/holiday.ts'
 import { useApi, useTitle } from '../lib/api.ts'
 import type { Meta, Month, RegionList } from '../lib/api.ts'
@@ -19,7 +19,10 @@ export default function Home() {
   const query = `year=${year}&month=${month}${wilayah ? `&wilayah=${wilayah}` : ''}`
   const data = useApi<Month>(Number.isInteger(year) && Number.isInteger(month) ? `/month?${query}` : null)
   useTitle(MONTHS[month - 1] ? `${MONTHS[month - 1]} ${year}` : undefined)
-  const years = meta.data?.years.map((y) => y.year) ?? [year]
+  const stored = meta.data?.years.map((y) => y.year)
+  const missing = stored !== undefined && !stored.includes(year)
+  const years = missing ? [...stored, year].sort((a, b) => a - b) : stored ?? [year]
+  const step = (delta: number) => { const to = shiftMonth(year, month, delta); return { disabled: stored !== undefined && !stored.includes(to.year), onClick: () => set({ tahun: String(to.year), bulan: String(to.month) }) } }
   const set = (next: Record<string, string>) => setParams((prev) => { const n = new URLSearchParams(prev); for (const [k, v] of Object.entries(next)) { if (v) n.set(k, v); else n.delete(k) } return n })
   const dayTo = (date: string) => `/hari/${date}${wilayah ? `?wilayah=${wilayah}` : ''}`
   const first = data.data?.days[0]
@@ -48,12 +51,13 @@ export default function Home() {
           <Select id="bulan" labelText="Bulan" value={String(month)} onChange={(e) => set({ bulan: e.target.value })}>
             {MONTHS.map((name, i) => <SelectItem key={name} value={String(i + 1)} text={name} />)}
           </Select>
-          <Button kind="tertiary" onClick={() => { const d = new Date(Date.UTC(year, month - 2, 1)); set({ tahun: String(d.getUTCFullYear()), bulan: String(d.getUTCMonth() + 1) }) }}>Bulan sebelumnya</Button>
-          <Button kind="tertiary" onClick={() => { const d = new Date(Date.UTC(year, month, 1)); set({ tahun: String(d.getUTCFullYear()), bulan: String(d.getUTCMonth() + 1) }) }}>Bulan berikutnya</Button>
+          <Button kind="tertiary" {...step(-1)}>Bulan sebelumnya</Button>
+          <Button kind="tertiary" {...step(1)}>Bulan berikutnya</Button>
         </div>
       </Column>
       <Column sm={4} md={8} lg={16} className="mt-8">
-        {data.error ? <div><p className="type-lead mb-4">{data.error.message}</p><Button kind="tertiary" onClick={data.retry}>Coba lagi</Button></div>
+        {missing ? <p className="type-lead">Kalender {year} belum tersedia. Pilih tahun lain.</p>
+          : data.error ? <div><p className="type-lead mb-4">{data.error.message}</p><Button kind="tertiary" onClick={data.retry}>Coba lagi</Button></div>
           : !data.data ? (
             <div className="cal" aria-busy="true" aria-label="Memuat kalender">
               {WEEKDAYS.map((d) => <div key={d} className="type-help bg-muted px-2 py-2">{d}</div>)}
