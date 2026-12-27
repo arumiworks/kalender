@@ -4,7 +4,7 @@ import { dayOf, parseKemendesaCalendar, parseOverrides, parseRustYear, parseSeco
 import { isSunday } from '../shared/dates.ts'
 import { fetchYear } from '../scripts/fetch-year.ts'
 import { isOfficialUrl } from '../shared/sources.ts'
-import { accountEndpoint, b2FromEnv } from '../scripts/b2.ts'
+import { account, b2FromEnv, putSnapshot, refusal } from '../scripts/b2.ts'
 import { localHolidays, parseRegional, parseRegions } from '../shared/regions.ts'
 
 const snapshot = parseSnapshot(JSON.parse(readFileSync('data/holidays.json', 'utf8')))
@@ -99,9 +99,18 @@ describe('backup', () => {
   it('asks Backblaze for the endpoint of the account', async () => {
     const asked: { url: string; auth: string | null }[] = []
     const reply = (body: unknown, status = 200) => (async (url: string, init?: RequestInit) => { asked.push({ url, auth: new Headers(init?.headers).get('Authorization') }); return Response.json(body, { status }) }) as unknown as typeof fetch
-    expect(await accountEndpoint('a', 'b', reply({ apiInfo: { storageApi: { s3ApiUrl: 'https://s3.us-west-004.backblazeb2.com' } } }))).toBe('https://s3.us-west-004.backblazeb2.com')
+    expect(await account('a', 'b', reply({ apiInfo: { storageApi: { s3ApiUrl: 'https://s3.us-west-004.backblazeb2.com' } } }))).toEqual({ endpoint: 'https://s3.us-west-004.backblazeb2.com', allowed: {} })
     expect(asked).toEqual([{ url: 'https://api.backblazeb2.com/b2api/v4/b2_authorize_account', auth: 'Basic YTpi' }])
-    await expect(accountEndpoint('a', 'b', reply({}, 401))).rejects.toThrow('B2 answered 401')
-    await expect(accountEndpoint('a', 'b', reply({ apiInfo: { storageApi: { s3ApiUrl: 'https://example.com' } } }))).rejects.toThrow('did not return an S3 endpoint')
+    await expect(account('a', 'b', reply({}, 401))).rejects.toThrow('B2 answered 401')
+    await expect(account('a', 'b', reply({ apiInfo: { storageApi: { s3ApiUrl: 'https://example.com' } } }))).rejects.toThrow('did not return an S3 endpoint')
+  })
+  it('says why a key cannot store the copy', async () => {
+    const capabilities = ['writeFiles']
+    expect(refusal({ capabilities: ['readFiles'] }, 'uji', 'kalender/a.json')).toContain('read-only')
+    expect(refusal({ capabilities, buckets: [{ name: 'lain' }] }, 'uji', 'kalender/a.json')).toContain('another bucket')
+    expect(refusal({ capabilities, buckets: [{ name: 'uji' }], namePrefix: 'gambar/' }, 'uji', 'kalender/a.json')).toContain('prefix')
+    expect(refusal({ capabilities, buckets: [{ name: 'uji' }], namePrefix: null }, 'uji', 'kalender/a.json')).toBeNull()
+    const denied = (async () => new Response('<Error><Code>AccessDenied</Code><Message>no</Message></Error>', { status: 403 })) as unknown as typeof fetch
+    await expect(putSnapshot({ endpoint: 's3.us-west-004.backblazeb2.com', bucket: 'uji', keyId: 'a', appKey: 'b' }, 'a.json', '{}', denied)).rejects.toThrow('B2 answered 403 for PUT a.json AccessDenied no')
   })
 })
